@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.wiczstudio.wiczedu.twa",
+      "sha256_cert_fingerprints": [
+        "C2:D9:F7:D1:6E:46:8F:D9:09:6B:09:AD:7A:53:1D:CD:7A:A8:56:79:68:70:B0:D0:2D:A5:1F:E1:E3:A8:64:E8",
+        "E7:57:29:8C:A1:8F:36:D6:3F:AC:E4:86:B5:2C:2D:09:BD:8F:A9:61:E2:B4:F4:0B:5C:50:B5:52:75:D6:41:43",
+        "5F:47:AB:9C:BF:06:BC:3D:E4:CC:7E:FF:BC:0C:BC:E1:C6:A5:28:A7:BB:19:CC:FD:0D:31:0F:E5:AF:CF:63:67"
+      ]
+    }
+  }
+]
