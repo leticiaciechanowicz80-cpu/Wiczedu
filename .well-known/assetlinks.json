@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.wiczstudio.wiczedu.twa",
+        "sha256_cert_fingerprints": ["2E:F0:51:60:B8:BF:8F:A4:32:A8:08:2B:E9:30:7D:1C:59:08:2A:02:6C:BF:69:D3:44:B3:F0:A5:FD:EF:D6:04"]
+      }
+    }]
