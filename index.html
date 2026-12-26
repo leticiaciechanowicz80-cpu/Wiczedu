@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#172554" />
+  <link rel="manifest" href="manifest.json" />
+  <title>WICZ EDU · Campus Educativo Interactivo</title>
+
+  <!-- Firebase SDKs (Compat 10.12.2) - Proyecto individual wicz-edu -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+  <style>
+    :root {
+      --navy: #172554;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --whatsapp-dark: #128C7E;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --purple-soft: #f3e8ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    /* ================= SPLASH ANIMADO WICZ STUDIO ================= */
+    #wiczSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(145deg, #0f172a 0%, #172554 55%, #0284c7 100%);
+      color: #fff;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #wiczSplashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      border: 2px solid rgba(96, 165, 250, 0.55);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 32px rgba(56, 189, 248, 0.28);
+      animation: wiczPop 0.7s cubic-bezier(0.2, 1.25, 0.3, 1) both, wiczFloat 2.2s ease-in-out 0.7s infinite;
+    }
+    @keyframes wiczPop {
+      from { transform: scale(0.45) rotate(-8deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes wiczFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .splash-bar {
+      width: 140px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .splash-bar i {
+      display: block;
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: #38bdf8;
+      animation: wiczLoad 1.15s ease-in-out infinite;
+    }
+    @keyframes wiczLoad {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(300%); }
+    }
+
+    /* ================= PANTALLA DE ACCESO ================= */
+    .auth-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+    }
+
+    .auth-card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .auth-header { text-align: center; margin-bottom: 18px; }
+    .auth-logo {
+      width: 56px; height: 56px; border-radius: 15px;
+      background: var(--navy); color: #fff; font-size: 28px;
+      display: grid; place-items: center; margin: 0 auto 10px;
+    }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #f1f5f9; padding: 4px; border-radius: 10px; margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: 0; background: transparent; padding: 8px;
+      border-radius: 8px; font-weight: 700; font-size: 13.5px; color: var(--muted);
+    }
+    .auth-tab.active { background: #fff; color: var(--navy); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .security-note {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    .invite-notice {
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .demo-divider {
+      margin: 18px 0 12px; text-align: center; font-size: 12px; color: var(--muted);
+      position: relative;
+    }
+    .demo-divider::before, .demo-divider::after {
+      content: ""; position: absolute; top: 50%; width: 22%; height: 1px; background: var(--border);
+    }
+    .demo-divider::before { left: 0; }
+    .demo-divider::after { right: 0; }
+
+    /* ================= TOPBAR & SHELL ================= */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+      color: #fff; position: sticky; top: 0; z-index: 60;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1360px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid; place-items: center; font-size: 22px; font-weight: 900;
+    }
+    .brand-title { font-weight: 900; font-size: 18px; letter-spacing: 0.3px; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: #bfdbfe; letter-spacing: 0.6px; }
+
+    .role-switcher {
+      display: inline-flex; background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .role-switch-btn {
+      border: 0; background: transparent; color: #dbeafe;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .role-switch-btn.active {
+      background: #fff; color: var(--navy); box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255, 255, 255, 0.12); padding: 6px 12px; border-radius: 999px; font-size: 12.5px;
+    }
+
+    .demo-banner {
+      background: #fef3c7; color: #92400e; text-align: center;
+      font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-bottom: 1px solid #fde68a;
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 16px 40px; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card h2, .card h3 { margin-top: 0; color: var(--navy); }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 15px;
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.18s; background: #e2e8f0; color: var(--text); text-decoration: none;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp-dark); color: #fff; }
+    .btn-soft { background: var(--blue-soft); color: var(--blue); }
+    .btn-amber { background: var(--amber-soft); color: #92400e; }
+    .btn-danger { background: var(--red-soft); color: var(--red); }
+    .btn-live { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-green { background: var(--green-soft); color: #15803d; }
+    .badge-amber { background: var(--amber-soft); color: #b45309; }
+    .badge-red { background: var(--red-soft); color: #b91c1c; }
+    .badge-purple { background: var(--purple-soft); color: #6d28d9; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+      border-radius: 9px; background: #fff; color: var(--text);
+    }
+    .form-group textarea { min-height: 95px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* ================= AULAS, MEET Y CHAT EN VIVO ================= */
+    .classroom-code-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--navy); color: #fff; padding: 6px 12px;
+      border-radius: 8px; font-family: monospace; font-size: 14px; font-weight: 800; letter-spacing: 1px;
+    }
+
+    .join-classroom-bar {
+      background: #fff; border: 2px solid #bfdbfe; border-radius: 16px;
+      padding: 16px 20px; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .enrolled-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .enrolled-card {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 14px;
+      padding: 14px; box-shadow: var(--shadow);
+    }
+
+    .live-banner-pulse {
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      color: #14532d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .meet-config-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    /* Modal de Chat en Vivo del Aula */
+    .chat-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      z-index: 9999; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .chat-modal-card {
+      background: #fff; width: 100%; max-width: 520px; height: 82dvh; max-height: 640px;
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .chat-modal-header {
+      background: var(--navy); color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .chat-messages-feed {
+      flex: 1; overflow-y: auto; padding: 14px; background: #f1f5f9;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .chat-bubble {
+      max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.4;
+      background: #fff; border: 1px solid #e2e8f0; align-self: flex-start;
+    }
+    .chat-bubble.mine { background: #dbeafe; border-color: #93c5fd; align-self: flex-end; }
+    .chat-bubble.teacher-msg { border-left: 4px solid var(--navy); }
+    .chat-meta {
+      font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px;
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    .chat-input-bar {
+      padding: 10px 12px; background: #fff; border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+    .chat-input-bar input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 999px; }
+
+    .student-banner {
+      background: linear-gradient(120deg, #1e3a8a 0%, #0284c7 100%);
+      color: #fff; border-radius: 18px; padding: 22px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      box-shadow: 0 10px 25px rgba(30, 58, 138, 0.16);
+    }
+    .student-banner h1 { margin: 4px 0 6px; font-size: 24px; line-height: 1.2; }
+    .student-banner p { margin: 0; color: #e0f2fe; font-size: 14px; max-width: 640px; }
+
+    .subject-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 18px; }
+    .subject-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .subject-pill.active, .subject-pill:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .course-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow);
+    }
+    .course-cover {
+      height: 140px; background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 46px; overflow: hidden;
+    }
+    .course-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .course-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .course-body h3 { margin: 8px 0 6px; font-size: 17px; color: var(--navy); }
+    .course-body p { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); flex: 1; }
+
+    .progress-wrap { margin-bottom: 12px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.3s; }
+
+    /* ================= VISOR VERTICAL DE CLASE ================= */
+    .lesson-viewer { max-width: 880px; margin: 0 auto; }
+    .lesson-header-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .lesson-hero { background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; padding: 24px; }
+    .lesson-hero h1 { margin: 8px 0; font-size: 25px; line-height: 1.2; }
+    .lesson-hero p { margin: 0; color: #dbeafe; font-size: 14.5px; }
+
+    .module-divider {
+      background: #e0e7ff; color: var(--navy); padding: 13px 16px;
+      border-radius: 12px; margin: 22px 0 12px; border-left: 5px solid var(--blue);
+    }
+    .module-divider h2 { margin: 0 0 3px; font-size: 18px; }
+    .module-divider p { margin: 0; font-size: 13px; color: #334155; }
+
+    .student-block {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .student-block.reinforcement-block { background: #fffbeb; border: 2px solid #f59e0b; }
+    .block-tag {
+      display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--blue); margin-bottom: 6px;
+    }
+    .student-block h3 { margin: 0 0 10px; font-size: 19px; color: var(--navy); }
+    .student-block p { margin: 0 0 10px; font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+    .student-block img { width: 100%; max-height: 440px; object-fit: contain; border-radius: 12px; margin-top: 8px; background: #f8fafc; }
+
+    .block-footer-bar {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    .activity-shell { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; margin-top: 10px; }
+    .activity-toolbar {
+      background: #f8fafc; padding: 8px 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .activity-frame { width: 100%; height: 560px; border: 0; display: block; background: #fff; }
+    .activity-fullscreen {
+      position: fixed !important; inset: 0 !important; width: 100vw !important;
+      height: 100dvh !important; z-index: 99999 !important;
+      border-radius: 0 !important; margin: 0 !important; display: flex !important; flex-direction: column !important;
+    }
+    .activity-fullscreen .activity-toolbar { background: var(--navy); color: #fff; flex-shrink: 0; }
+    .activity-fullscreen .activity-frame { flex: 1 !important; height: auto !important; }
+
+    .quiz-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 15px; margin-top: 10px; }
+    .quiz-option {
+      display: flex; align-items: flex-start; gap: 10px; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 11px; margin: 8px 0; cursor: pointer; font-size: 14.5px;
+    }
+    .quiz-option:hover { border-color: var(--blue); }
+    .quiz-option input { margin-top: 3px; width: auto; }
+    .quiz-feedback { margin-top: 10px; padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px; display: none; }
+    .quiz-good { display: block; background: var(--green-soft); color: #14532d; border: 1px solid #86efac; }
+    .quiz-bad { display: block; background: var(--red-soft); color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    .inline-reinforcement-drawer {
+      margin-top: 12px; background: #fffbeb; border: 2px solid #f59e0b;
+      border-radius: 12px; padding: 14px; display: none;
+    }
+    .inline-reinforcement-drawer h4 { margin: 0 0 6px; color: #92400e; font-size: 14.5px; }
+    .inline-reinforcement-drawer p { margin: 0; font-size: 14px; color: #451a03; white-space: pre-wrap; }
+
+    /* ================= VISTA DOCENTE ================= */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .sub-tab {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 10px 15px; border-radius: 10px; font-weight: 700; font-size: 13px;
+    }
+    .sub-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .teacher-subview { display: none; }
+    .teacher-subview.active { display: block; }
+
+    .builder-layout { display: grid; grid-template-columns: minmax(310px, 0.92fr) minmax(0, 1.08fr); gap: 18px; align-items: start; }
+    .block-palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .block-palette button {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 700; color: var(--navy);
+    }
+    .block-palette button:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .block-palette span { display: block; font-size: 20px; margin-bottom: 3px; }
+
+    .module-item { border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-top: 10px; background: #f8fafc; }
+    .module-item.active { border: 2px solid var(--blue); background: var(--blue-soft); }
+    .block-list-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+      background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+    .kpi-title { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 26px; font-weight: 900; color: var(--navy); margin: 4px 0 2px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; background: #fff; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    th { background: #f8fafc; color: #475569; font-size: 11.5px; text-transform: uppercase; }
+
+    .alert-card {
+      border-left: 4px solid var(--amber); background: #fffbeb; padding: 14px; border-radius: 10px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* ================= FOOTER PROVEEDOR (PLAY STORE CLEAN) ================= */
+    .provider-footer {
+      max-width: 1320px;
+      margin: 12px auto 32px;
+      padding: 18px 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .provider-footer-text strong { display: block; color: var(--navy); font-size: 14.5px; }
+    .provider-footer-text span { font-size: 12.5px; color: var(--muted); }
+
+    /* ================= TOAST NOTIFICACIÓN (REEMPLAZA ALERT) ================= */
+    #toastNotification {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+      z-index: 100000;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toastNotification.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 920px) {
+      .builder-layout { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .block-palette { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash animado inicial con el logo de WICZ Studio -->
+  <div id="wiczSplashScreen" aria-hidden="true">
+    <div class="splash-logo-wrap">
+      <svg width="58" height="58" viewBox="0 0 64 64" fill="none" aria-label="WICZ Studio Logo">
+        <rect x="4" y="4" width="56" height="56" rx="14" stroke="#60a5fa" stroke-width="3" fill="rgba(255,255,255,0.06)"/>
+        <path d="M15 21L21.5 43L29 27L35 43L41.5 21" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="49" cy="41" r="4.5" fill="#38bdf8"/>
+      </svg>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:24px;font-weight:900;letter-spacing:1.2px;line-height:1.1;">WICZ STUDIO</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#bae6fd;text-transform:uppercase;margin-top:4px;">WICZ EDU · Campus Interactivo</div>
+    </div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+
+  <!-- Toast global -->
+  <div id="toastNotification" role="status" aria-live="polite"></div>
+
+  <!-- Modal de un solo toque: elegir rol la primera vez que entra con Google -->
+  <div id="googleRolePickerModal" class="chat-modal-backdrop" style="z-index:10001;">
+    <div style="background:#fff;width:100%;max-width:400px;border-radius:20px;padding:24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+      <div style="font-size:36px;margin-bottom:8px;">👋</div>
+      <h2 style="margin:0 0 6px;color:var(--navy);font-size:20px;">¡Bienvenido/a a WICZ EDU!</h2>
+      <p style="margin:0 0 18px;font-size:13.5px;color:var(--muted);">Como es tu primera vez con Google, elegí cómo vas a usar el campus:</p>
+      <div style="display:grid;gap:10px;">
+        <button type="button" class="btn btn-primary" style="padding:13px;" onclick="confirmFirstGoogleRole('student')">🎒 Soy Alumno/a</button>
+        <button type="button" class="btn btn-navy" style="padding:13px;" onclick="confirmFirstGoogleRole('teacher')">👩‍🏫 Soy Docente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA DE ACCESO (ALUMNOS Y DOCENTES)
+  ========================================================== -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo" style="background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);box-shadow:0 10px 24px rgba(29,78,216,0.35);">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-label="WICZ Studio Logo">
+            <rect x="4" y="4" width="56" height="56" rx="14" stroke="#60a5fa" stroke-width="3" fill="rgba(255,255,255,0.06)"/>
+            <path d="M15 21L21.5 43L29 27L35 43L41.5 21" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="49" cy="41" r="4.5" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <h1 style="margin:0;color:var(--navy);font-size:24px;">WICZ EDU</h1>
+        <p style="margin:2px 0 0;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;">by WICZ Studio</p>
+        <p style="margin:4px 0 0;color:var(--muted);font-size:13px;">Campus Educativo Interactivo Multi-Institución</p>
+      </div>
+
+      <div id="inviteNoticeBanner" class="invite-notice"></div>
+
+      <button type="button" onclick="signInWithGoogle()" class="btn" style="width:100%;background:#fff;color:#1e293b;border:1.5px solid #cbd5e1;margin-bottom:14px;padding:11px 14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        <span>Continuar con Google</span>
+      </button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Iniciar Sesión</button>
+        <button class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">Registro</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="registerExtraFields" style="display:none;">
+          <div class="security-note">
+            ✨ Elegí si te registrás como <strong>Alumno/a</strong> o como <strong>Docente</strong> para usar el campus a tu medida.
+          </div>
+          <div class="form-group">
+            <label>¿Cómo vas a usar la app? *</label>
+            <select id="regRole">
+              <option value="student">🎒 Soy Alumno/a</option>
+              <option value="teacher">👩‍🏫 Soy Docente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nombre y Apellido *</label>
+            <input id="regName" placeholder="Ej. Matías Gómez" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Curso / División *</label>
+              <input id="regGrade" value="1.º Año A" />
+            </div>
+            <div class="form-group">
+              <label>Código de Escuela *</label>
+              <input id="regInst" value="ESC-PILOTO-01" style="text-transform:uppercase;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Correo electrónico *</label>
+          <input type="email" id="authEmail" required placeholder="usuario@escuela.edu.ar" />
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña *</label>
+          <input type="password" id="authPassword" required placeholder="Mínimo 6 caracteres" minlength="6" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="authSubmitBtn">Entrar al Campus</button>
+        <div id="authErrorMsg" style="color:var(--red);font-size:13px;font-weight:700;margin-top:10px;text-align:center;"></div>
+      </form>
+
+      <div class="demo-divider">O explorar sin cuenta (Modo Demo)</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        <button class="btn btn-soft btn-sm" onclick="enterDemoMode('student')">🎒 Alumno</button>
+        <button class="btn btn-soft btn-sm" onclick="enterDemoMode('teacher')">👩‍🏫 Docente</button>
+      </div>
+
+      <!-- Enlaces obligatorios de Google Play -->
+      <div style="text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);">
+        <a href="./privacidad_wicz_edu.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700;text-decoration:none;">🔒 Política de Privacidad</a>
+        ·
+        <a href="https://wa.me/5491168674058?text=Hola!%20Quiero%20solicitar%20la%20eliminaci%C3%B3n%20de%20mi%20cuenta%20y%20datos%20en%20WICZ%20EDU." target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:none;">Eliminar cuenta y datos</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE CHAT EN VIVO DEL AULA
+  ========================================================== -->
+  <div id="classroomChatModal" class="chat-modal-backdrop" onclick="if(event.target===this) closeClassroomChat()">
+    <div class="chat-modal-card">
+      <div class="chat-modal-header">
+        <div>
+          <strong id="chatModalTitle" style="font-size:15px;">💬 Chat del Aula</strong>
+          <div id="chatModalSub" style="font-size:11.5px;color:#bfdbfe;">Canal directo docente ↔ alumnos</div>
+        </div>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="closeClassroomChat()">✕ Cerrar</button>
+      </div>
+      <div id="chatMessagesFeed" class="chat-messages-feed"></div>
+      <form class="chat-input-bar" onsubmit="sendClassroomChatMessage(event)">
+        <input id="chatMessageInput" placeholder="Escribí un mensaje para el aula..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APLICACIÓN PRINCIPAL AUTENTICADA
+  ========================================================== -->
+  <div id="appShell" style="display:none;">
+    <div id="demoBanner" class="demo-banner" style="display:none;">
+      ⚠️ MODO DEMOSTRACIÓN ACTIVO — Aislado de los registros reales de las instituciones.
+      <button class="btn btn-sm" style="margin-left:8px;padding:3px 9px;" onclick="logoutUser()">Iniciar sesión real</button>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo">🎓</div>
+          <div>
+            <div class="brand-title">WICZ EDU</div>
+            <div class="brand-sub" id="topbarInstLabel">INSTITUCIÓN · CURSO</div>
+          </div>
+        </div>
+
+        <div class="role-switcher" id="roleSwitcherBar" role="tablist" aria-label="Cambiar modo de vista">
+          <button type="button" class="role-switch-btn active" id="switchRoleStudent" onclick="switchActiveRoleView('student')">🎒 Alumno</button>
+          <button type="button" class="role-switch-btn" id="switchRoleTeacher" onclick="switchActiveRoleView('teacher')">👩‍🏫 Docente</button>
+        </div>
+
+        <div class="user-chip">
+          <span id="topbarUserBadge">👤 Usuario</span>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;padding:4px 10px;" onclick="logoutUser()">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+
+      <!-- =========================================================
+           1. VISTA ALUMNO (CAMPUS + VINCULACIÓN POR CÓDIGO + CHAT)
+      ========================================================== -->
+      <section class="view-panel" id="view-student">
+        <div id="studentCatalogArea">
+          <div class="student-banner">
+            <div>
+              <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;" id="studentGradeTag">1.º AÑO SECUNDARIA</span>
+              <h1 id="studentWelcomeTitle">¡Hola! 👋</h1>
+              <p>Entrá a tus aulas, vinculate con el código de tu profe y avanzá a tu ritmo con simuladores interactivos.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.14);padding:12px 16px;border-radius:12px;text-align:right;">
+              <div style="font-size:11px;text-transform:uppercase;color:#bae6fd;font-weight:800;">Último ingreso</div>
+              <div style="font-size:14px;font-weight:800;" id="studentLastLoginDisplay">Ahora mismo</div>
+            </div>
+          </div>
+
+          <div class="join-classroom-bar">
+            <div>
+              <strong style="color:var(--navy);font-size:15px;">🔑 ¿Tu profe te pasó un código de aula?</strong>
+              <div style="font-size:13px;color:var(--muted);">Escribilo acá para vincularte a su materia, su clase en vivo y su chat.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input id="joinCodeInput" placeholder="Ej. MAT-1A-482" style="padding:9px 12px;border:1.5px solid var(--blue);border-radius:9px;text-transform:uppercase;font-weight:800;width:165px;" />
+              <button class="btn btn-primary" onclick="joinClassroomByCode()">＋ Unirme al aula</button>
+            </div>
+          </div>
+
+          <div id="studentEnrolledList" class="enrolled-grid"></div>
+
+          <div class="subject-pills" id="subjectFilterBar">
+            <button class="subject-pill active" onclick="filterBySubject('Todas', this)">📚 Todas mis materias</button>
+            <button class="subject-pill" onclick="filterBySubject('Matemática', this)">📐 Matemática</button>
+            <button class="subject-pill" onclick="filterBySubject('Prácticas del Lenguaje', this)">📖 Prácticas del Lenguaje</button>
+            <button class="subject-pill" onclick="filterBySubject('Ciencias Naturales', this)">🔬 Ciencias Naturales</button>
+            <button class="subject-pill" onclick="filterBySubject('Ciencias Sociales', this)">🌎 Ciencias Sociales</button>
+            <button class="subject-pill" onclick="filterBySubject('Inglés', this)">🗣️ Inglés</button>
+          </div>
+
+          <div class="courses-grid" id="studentCoursesGrid"></div>
+        </div>
+
+        <!-- Visor Vertical Continuo -->
+        <div id="studentLessonArea" class="lesson-viewer" style="display:none;">
+          <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-soft" onclick="closeStudentLesson()">← Volver a mis materias</button>
+            <span class="badge badge-green">Avance real por clase y bloque</span>
+          </div>
+
+          <div class="lesson-header-card">
+            <div class="lesson-hero">
+              <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;" id="lessonMetaTag">MATEMÁTICA · 1.º AÑO</span>
+              <h1 id="lessonViewTitle">Título de la clase</h1>
+              <p id="lessonViewDesc">Objetivo y descripción</p>
+            </div>
+          </div>
+
+          <div id="lessonBlocksContainer"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2. VISTA DOCENTE
+      ========================================================== -->
+      <section class="view-panel" id="view-teacher">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="tabBtnClassrooms" onclick="switchTeacherTab('classrooms', this)">🏫 Mis Aulas, Meet y Chat</button>
+          <button class="sub-tab" id="tabBtnBuilder" onclick="switchTeacherTab('builder', this)">🛠️ Constructor de Clases</button>
+          <button class="sub-tab" id="tabBtnTracking" onclick="switchTeacherTab('tracking', this)">🚨 Seguimiento y Alertas</button>
+          <button class="sub-tab" id="tabBtnAttendance" onclick="switchTeacherTab('attendance', this)">📋 Asistencia y Citaciones</button>
+          <button class="sub-tab" id="tabBtnManage" onclick="switchTeacherTab('manage', this)">📚 Clases Guardadas</button>
+        </div>
+
+        <!-- SUB-VISTA 0: MIS AULAS -->
+        <div class="teacher-subview active" id="teacher-classrooms">
+          <div class="card">
+            <h3>➕ Crear una nueva Aula / Materia (<span id="instBadgeTeacher"></span>)</h3>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Materia *</label>
+                <select id="newClassSubject">
+                  <option>Matemática</option>
+                  <option>Prácticas del Lenguaje</option>
+                  <option>Ciencias Naturales</option>
+                  <option>Ciencias Sociales</option>
+                  <option>Inglés</option>
+                  <option>Educación Tecnológica</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Curso / División *</label>
+                <input id="newClassGrade" value="1.º Año A" />
+              </div>
+              <div class="form-group">
+                <label>Nombre visible del aula *</label>
+                <input id="newClassName" placeholder="Ej. Matemática 1.º A - Turno Mañana" />
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="createTeacherClassroom()">🏫 Crear aula y generar código</button>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <h3 style="margin:0;">📋 Mis Aulas Activas, Videollamadas y Alumnos</h3>
+              <button class="btn btn-soft btn-sm" onclick="loadTeacherClassroomsAndStudents()">↻ Actualizar lista</button>
+            </div>
+            <div id="teacherClassroomsList"></div>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA A: CONSTRUCTOR -->
+        <div class="teacher-subview" id="teacher-builder">
+          <div class="builder-layout">
+            <div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                  <h3 style="margin:0;">1. Datos y Asignación de la Clase</h3>
+                  <button class="btn btn-soft btn-sm" onclick="resetBuilderNewCourse()">＋ Nueva clase limpia</button>
+                </div>
+
+                <div class="form-group">
+                  <label>Aula destinataria</label>
+                  <select id="bClassroomSelect" onchange="syncBuilderSubjectFromClassroom()">
+                    <option value="">🌐 Para todas mis aulas (sin aula específica)</option>
+                  </select>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label>Materia *</label>
+                    <select id="bSubject" onchange="updateBuilderPreview()">
+                      <option>Matemática</option>
+                      <option>Prácticas del Lenguaje</option>
+                      <option>Ciencias Naturales</option>
+                      <option>Ciencias Sociales</option>
+                      <option>Inglés</option>
+                      <option>Educación Tecnológica</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Año / Curso</label>
+                    <input id="bGrade" value="1.º Año A" oninput="updateBuilderPreview()" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label>Estado</label>
+                    <select id="bStatus">
+                      <option value="published">🟢 Publicada</option>
+                      <option value="draft">🟡 Borrador</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>ID de clase</label>
+                    <input id="bCourseIdDisplay" readonly value="Nueva clase" style="background:#f8fafc;color:var(--muted);" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Título del tema / clase *</label>
+                  <input id="bTitle" placeholder="Ej. Ángulos: mirar, medir y comprender" oninput="updateBuilderPreview()" />
+                </div>
+
+                <div class="form-group">
+                  <label>Objetivo y descripción *</label>
+                  <textarea id="bDesc" oninput="updateBuilderPreview()"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>Portada (URL de imagen — ej. ImgBB o enlace directo)</label>
+                  <input id="bCoverUrl" placeholder="https://..." oninput="updateBuilderPreview()" />
+                  <small style="display:block;color:var(--muted);font-size:11.5px;margin-top:4px;">💡 Tip: Podés subir tu foto gratis a <a href="https://es.imgbb.com/" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700;">ImgBB</a> y pegar el enlace directo acá.</small>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>2. Secciones de la Clase</h3>
+                <div class="form-group">
+                  <label>Nombre de la sección</label>
+                  <input id="bNewModTitle" placeholder="Ej. 1. Exploración con el transportador" />
+                </div>
+                <div class="form-group">
+                  <label>Guía breve</label>
+                  <input id="bNewModDesc" />
+                </div>
+                <button class="btn btn-primary" onclick="builderAddModule()">＋ Agregar sección</button>
+                <div id="bModuleList"></div>
+              </div>
+
+              <div class="card">
+                <h3>3. Recursos Interactivos</h3>
+                <p style="font-size:13px;color:var(--muted);margin-top:0;" id="bSelectedModLabel">Seleccioná una sección arriba.</p>
+
+                <div class="block-palette">
+                  <button onclick="builderAddBlock('slide')"><span>🖼️</span>Diapositiva</button>
+                  <button onclick="builderAddBlock('text')"><span>✍️</span>Explicación</button>
+                  <button onclick="builderAddBlock('image')"><span>🌄</span>Imagen</button>
+                  <button onclick="builderAddBlock('video')"><span>🎬</span>Video</button>
+                  <button onclick="builderAddBlock('app')"><span>🕹️</span>Simulador</button>
+                  <button onclick="builderAddBlock('quiz')"><span>📝</span>Evaluación</button>
+                  <button onclick="builderAddBlock('reinforcement')"><span>🛟</span>Refuerzo</button>
+                  <button onclick="builderAddBlock('pdf')"><span>📄</span>PDF</button>
+                  <button onclick="builderAddBlock('link')"><span>🔗</span>Enlace</button>
+                </div>
+
+                <div id="bBlockEditorMount"></div>
+                <div id="bBlockList"></div>
+              </div>
+
+              <div class="card">
+                <h3>4. Guardar en el Campus</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-green" id="btnPublishWicz" onclick="publishWiczCourse()">🚀 Guardar clase</button>
+                  <button class="btn btn-soft" onclick="exportBuilderJson()">⬇ Exportar JSON</button>
+                  <button class="btn" onclick="document.getElementById('importJsonInput').click()">📥 Importar JSON</button>
+                  <input type="file" id="importJsonInput" accept=".json" hidden />
+                </div>
+                <div id="builderStatusMsg" style="margin-top:10px;font-size:13px;font-weight:700;color:var(--green);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <h3 style="margin:0;">👁️ Vista Previa (Modo Docente)</h3>
+                  <span class="badge badge-amber">Sin registro de progreso</span>
+                </div>
+                <div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#f8fafc;">
+                  <div style="background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:20px;">
+                    <div style="font-size:11px;font-weight:800;letter-spacing:1px;opacity:0.85;" id="prevMeta">MATEMÁTICA · 1.º AÑO A</div>
+                    <h2 style="margin:6px 0;color:#fff;" id="prevTitle">Título de tu clase</h2>
+                    <p style="margin:0;font-size:13.5px;color:#dbeafe;" id="prevDesc">La descripción aparecerá aquí.</p>
+                  </div>
+                  <div style="padding:16px;" id="prevBody">
+                    <p style="color:var(--muted);text-align:center;">Agregá secciones y bloques para previsualizar.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA B: SEGUIMIENTO -->
+        <div class="teacher-subview" id="teacher-tracking">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;color:var(--navy);">📊 Seguimiento Diferenciado de Aprendizaje</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="trackingClassroomFilter" onchange="loadRealTrackingData()" style="padding:7px 10px;border-radius:8px;border:1px solid #cbd5e1;">
+                <option value="ALL">Todas mis aulas</option>
+              </select>
+              <button class="btn btn-soft btn-sm" onclick="loadRealTrackingData()">↻ Actualizar</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-title">Alumnos Vinculados</div>
+              <div class="kpi-value" id="kpiStudentsCount">0</div>
+              <small style="color:var(--muted);">De mi institución</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Dificultades</div>
+              <div class="kpi-value" style="color:var(--amber);" id="kpiAlertsCount">0</div>
+              <small style="color:var(--muted);">Errores reiterados</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Intentos</div>
+              <div class="kpi-value" style="color:var(--blue);" id="kpiAttemptsCount">0</div>
+              <small style="color:var(--muted);">Consignas respondidas</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Refuerzos</div>
+              <div class="kpi-value" style="color:var(--green);" id="kpiReinforceCount">0</div>
+              <small style="color:var(--muted);">Ayudas abiertas</small>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🚨 Alertas de Comprensión</h3>
+            <div id="alertsFeed"></div>
+          </div>
+
+          <div class="card">
+            <h3>👥 Detalle por Estudiante</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Alumno</th>
+                    <th>Aulas</th>
+                    <th>Último ingreso</th>
+                    <th>Desglose real</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="studentProgressTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA C: CLASES GUARDADAS -->
+        <div class="teacher-subview" id="teacher-manage">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <h3 style="margin:0;">📚 Clases de Mi Institución</h3>
+                <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Aisladas por código institucional.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="seedPilotCourseToFirebase()">☁️ Subir clase piloto (Ángulos)</button>
+                <button class="btn btn-soft" onclick="loadWiczCourses().then(renderTeacherCoursesList)">↻ Actualizar</button>
+              </div>
+            </div>
+            <div id="teacherCoursesList"></div>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA D: ASISTENCIA Y CITACIONES -->
+        <div class="teacher-subview" id="teacher-attendance">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 18px;">
+            <div>
+              <strong style="color:var(--navy);font-size:15px;">🏫 Filtrar por mi aula</strong>
+              <div style="font-size:12.5px;color:var(--muted);">Solo ves los alumnos vinculados a tus propias aulas (nunca se mezclan con otros docentes).</div>
+            </div>
+            <select id="attClassroomFilter" onchange="onAttendanceClassroomFilterChange()" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--blue);font-weight:700;min-width:220px;">
+              <option value="ALL">Todas mis aulas</option>
+            </select>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-title">Días Efectivos</div>
+              <div class="kpi-value" id="attEffective">0</div>
+              <small style="color:var(--muted);">Descuenta paros/licencias</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Presentes</div>
+              <div class="kpi-value" style="color:var(--green);" id="attPresent">0</div>
+              <small style="color:var(--muted);">Asistencia real</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Institucionales</div>
+              <div class="kpi-value" style="color:var(--muted);" id="attInst">0</div>
+              <small style="color:var(--muted);">No penalizan</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Presentismo</div>
+              <div class="kpi-value" style="color:var(--blue);" id="attPct">100%</div>
+              <small style="color:var(--muted);">Cálculo justo</small>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📋 Registro de Asistencia de mis Alumnos</h3>
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div class="form-group">
+                <label>Alumno/a vinculado a este aula</label>
+                <select id="attStudentSelect" onchange="if(this.value) document.getElementById('attStudent').value = this.value;">
+                  <option value="">-- Elegir alumno de mis aulas --</option>
+                </select>
+                <input id="attStudent" placeholder="O escribí el nombre del alumno/a" style="margin-top:6px;" />
+              </div>
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="attDate" />
+              </div>
+              <div class="form-group">
+                <label>Condición / Estado</label>
+                <select id="attStatus">
+                  <option value="Presente">🟢 Presente</option>
+                  <option value="Ausencia salud">🟡 Falta justificada (Salud)</option>
+                  <option value="Ausencia particular">🔴 Falta particular</option>
+                  <option value="Paro docente">⚫ Paro docente (No computa)</option>
+                  <option value="Licencia docente">🔵 Licencia docente</option>
+                  <option value="Feriado / Jornada">🟣 Jornada / Feriado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Motivo / Observación</label>
+                <input id="attObs" placeholder="Ej. Certificado médico..." />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              <button class="btn btn-primary" onclick="saveAttendanceRecord()">💾 Guardar</button>
+              <button class="btn btn-soft" onclick="loadAttendanceFromFirebase()">↻ Sincronizar</button>
+              <button class="btn btn-soft" onclick="exportAttendanceCsv()">📥 Exportar Excel (.csv)</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Alumno</th>
+                    <th>Estado</th>
+                    <th>Computa</th>
+                    <th>Observación</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📢 Registro de Citaciones y Comunicaciones</h3>
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div class="form-group">
+                <label>Alumno / Familia</label>
+                <input id="citStudent" placeholder="Ej. Familia de Matías Gómez" />
+              </div>
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="citDate" />
+              </div>
+              <div class="form-group">
+                <label>Vía de comunicación</label>
+                <select id="citMedium">
+                  <option>Cuaderno de comunicaciones</option>
+                  <option>Mensaje de WhatsApp institucional</option>
+                  <option>Llamada telefónica</option>
+                  <option>Entrevista presencial</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Motivo y acuerdo</label>
+                <input id="citNotes" placeholder="Ej. Acompañamiento en Matemática..." />
+              </div>
+            </div>
+
+            <button class="btn btn-navy" style="margin-bottom:16px;" onclick="saveCitationRecord()">📌 Guardar constancia</button>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Familia</th>
+                    <th>Vía</th>
+                    <th>Detalle / Acuerdo</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="citationsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PIE DE PÁGINA
+      ========================================================== -->
+      <footer class="provider-footer">
+        <div class="provider-footer-text">
+          <strong>🧩 ¿Necesitás otros módulos o simuladores interactivos a medida?</strong>
+          <span>Contactá al proveedor para solicitar simuladores personalizados y nuevos recursos para tu institución o materia.</span>
+          <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;font-size:12px;">
+            <a href="./privacidad_wicz_edu.html" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700;text-decoration:underline;">🔒 Política de Privacidad</a>
+            <a href="https://wa.me/5491168674058?text=Hola!%20Quiero%20solicitar%20la%20eliminaci%C3%B3n%20de%20mi%20cuenta%20y%20datos%20en%20WICZ%20EDU." target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-weight:600;text-decoration:underline;">🗑️ Solicitar eliminación de cuenta</a>
+          </div>
+        </div>
+        <a
+          href="https://wa.me/5491168674058?text=Hola!%20Te%20contacto%20desde%20WICZ%20EDU%20para%20consultar%20por%20simuladores%20o%20m%C3%B3dulos%20a%20medida."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-whatsapp"
+        >
+          📲 Contactar al proveedor
+        </a>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       0. NOTIFICACIONES TOAST Y FECHA LOCAL
+    ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastNotification");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function getLocalDateIso() {
+      const d = new Date();
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    /* =====================================================================
+       1. CONEXIÓN FIREBASE INDIVIDUAL (PROYECTO wicz-edu)
+    ===================================================================== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyClUFL4BO_hD6wEDf3waFhBDy0gbrAOt4k",
+      authDomain: "wicz-edu.firebaseapp.com",
+      projectId: "wicz-edu",
+      storageBucket: "wicz-edu.firebasestorage.app",
+      messagingSenderId: "552811707683",
+      appId: "1:552811707683:web:3988081bd13e5dd606a096",
+      measurementId: "G-QGCVMCP20F"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    const WiczDB = {
+      usuarios: db.collection("wicz_usuarios"),
+      aulas: db.collection("wicz_aulas"),
+      sesiones: db.collection("wicz_sesiones"),
+      cursos: db.collection("wicz_cursos"),
+      progreso: db.collection("wicz_progreso"),
+      asistencia: db.collection("wicz_asistencia"),
+      citaciones: db.collection("wicz_citaciones")
+    };
+
+    let pendingInviteCode = (new URLSearchParams(window.location.search).get("aula") || "").trim().toUpperCase();
+    if (pendingInviteCode) {
+      const banner = document.getElementById("inviteNoticeBanner");
+      banner.style.display = "block";
+      banner.textContent = `📩 Invitación detectada al aula ${pendingInviteCode}. Iniciá sesión o registrate para unirte.`;
+    }
+
+    /* =====================================================================
+       2. SIMULADOR DE TRANSPORTADOR INTERACTIVO
+    ===================================================================== */
+    const EMBEDDED_PROTRACTOR_HTML = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+      body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#1e293b;padding:10px}
+      .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:#172554;color:#fff;padding:10px 12px;border-radius:10px;margin-bottom:8px}
+      .btns{display:flex;gap:5px;flex-wrap:wrap}
+      button{border:0;border-radius:7px;padding:6px 9px;font-weight:700;font-size:11.5px;cursor:pointer;background:#e2e8f0;color:#1e293b}
+      button.pri{background:#2563eb;color:#fff}
+      canvas{width:100%;height:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;display:block;touch-action:none}
+      .info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}
+      .box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px}
+      .big{font-size:18px;font-weight:900;color:#172554}
+      .quiz-row{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+      .fb{width:100%;font-size:12.5px;font-weight:700;padding:8px;border-radius:8px;display:none}
+      @media(max-width:600px){.info{grid-template-columns:1fr}}
+    </style></head><body>
+      <div class="bar">
+        <strong>📐 Centrá el transportador en el vértice y alineá el 0°</strong>
+        <div class="btns">
+          <button class="pri" onclick="centerAndAlign()">🎯 Centrar y alinear 0°</button>
+          <button onclick="rotProt(-15)">↺ -15°</button>
+          <button onclick="rotProt(15)">↻ +15°</button>
+          <button onclick="setAng(0)">Nulo 0°</button>
+          <button onclick="setAng(40)">Agudo 40°</button>
+          <button onclick="setAng(90)">Recto 90°</button>
+          <button onclick="setAng(135)">Obtuso 135°</button>
+          <button onclick="setAng(180)">Llano 180°</button>
+          <button onclick="setAng(360)">Completo 360°</button>
+        </div>
+      </div>
+      <canvas id="c" width="820" height="360"></canvas>
+      <div class="info">
+        <div class="box"><small>LECTURA DE LA ESCALA</small><div class="big" id="scaleRead" style="color:#d97706;font-size:13.5px;margin-top:4px">⚠️ Apoyá el centro en el vértice</div></div>
+        <div class="box"><small>CLASIFICACIÓN</small><div class="big" id="cls" style="color:#16a34a;font-size:15px;margin-top:4px">Ángulo Agudo</div></div>
+        <div class="box"><small>EJEMPLO</small><div id="ex" style="font-size:12.5px;font-weight:600;margin-top:4px">🍕 Porción de pizza</div></div>
+      </div>
+      <div class="quiz-row">
+        <span style="font-size:13px;font-weight:800;color:#172554;">🎯 Mini-reto: ¿Qué tipo de ángulo es?</span>
+        <div class="btns">
+          <button onclick="checkType('Nulo')">Nulo</button><button onclick="checkType('Agudo')">Agudo</button><button onclick="checkType('Recto')">Recto</button>
+          <button onclick="checkType('Obtuso')">Obtuso</button><button onclick="checkType('Llano')">Llano</button><button onclick="checkType('Cóncavo')">Cóncavo</button><button onclick="checkType('Completo')">Completo</button>
+        </div>
+        <div class="fb" id="fb"></div>
+      </div>
+      <script>
+        const c=document.getElementById('c'),ctx=c.getContext('2d'),v={x:410,y:255};
+        let baseAng=0,ang=45,prot={x:260,y:170,r:148,rot:0},drag=null,off={x:0,y:0};
+        const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+        function norm(d){let x=d%360;return x<0?x+360:x}
+        function setAng(a){ang=a;upd();draw()}
+        function centerAndAlign(){prot.x=v.x;prot.y=v.y;prot.rot=baseAng;upd();draw()}
+        function rotProt(d){prot.rot=norm(prot.rot+d);upd();draw()}
+        function getTypeName(a){if(a===0)return'Nulo';if(a<90)return'Agudo';if(a===90)return'Recto';if(a<180)return'Obtuso';if(a===180)return'Llano';if(a<360)return'Cóncavo';return'Completo';}
+        function checkType(chosen){
+          const real=getTypeName(ang),fb=document.getElementById('fb');fb.style.display='block';
+          if(chosen===real){fb.style.background='#dcfce7';fb.style.color='#14532d';fb.textContent='🎉 ¡Correcto! Un ángulo de '+ang+'° es '+real+'.';}
+          else{fb.style.background='#fee2e2';fb.style.color='#7f1d1d';fb.textContent='💡 No es '+chosen+'. Alineá el transportador y mirá '+ang+'°.';}
+        }
+        function computeInstrumentReading(){
+          if(Math.hypot(prot.x-v.x,prot.y-v.y)>14)return{aligned:false,msg:'⚠️ Arrastrá la cruz roja al vértice'};
+          const diffBase=Math.abs(norm(prot.rot-baseAng)),alignedRight=diffBase<=4||Math.abs(diffBase-360)<=4,alignedLeft=Math.abs(diffBase-180)<=4;
+          if(!alignedRight&&!alignedLeft)return{aligned:false,msg:'🔄 Girá el punto verde para alinear el 0°'};
+          const relOnProt=norm(norm(baseAng+ang)-prot.rot);
+          if(relOnProt<=180)return{aligned:true,msg:'✅ Marca '+Math.round(alignedRight?relOnProt:180-relOnProt)+'°'};
+          return{aligned:true,msg:'✅ Supera 180° ('+ang+'°)'};
+        }
+        function upd(){
+          const r=computeInstrumentReading(),sr=document.getElementById('scaleRead');sr.textContent=r.msg;sr.style.color=r.aligned?'#16a34a':'#d97706';
+          const cl=document.getElementById('cls'),ex=document.getElementById('ex'),t=getTypeName(ang);
+          const map={Nulo:['Ángulo Nulo (0°)','#475569','🚪 Puerta cerrada'],Agudo:['Ángulo Agudo (<90°)','#16a34a','🍕 Porción de pizza'],Recto:['Ángulo Recto (=90°)','#2563eb','📐 Esquina de hoja'],Obtuso:['Ángulo Obtuso (>90°)','#d97706','🛋️ Reposera'],Llano:['Ángulo Llano (=180°)','#7c3aed','📖 Libro abierto'],Cóncavo:['Ángulo Cóncavo (>180°)','#dc2626','🥧 Más de medio giro'],Completo:['Ángulo Completo (=360°)','#1e3a8a','🎡 Giro entero']};
+          cl.textContent=map[t][0];cl.style.color=map[t][1];ex.textContent=map[t][2];
+        }
+        function draw(){
+          ctx.clearRect(0,0,c.width,c.height);
+          ctx.strokeStyle='#f1f5f9';for(let x=0;x<c.width;x+=25){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke()}
+          for(let y=0;y<c.height;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke()}
+          const L=205,rBase=rad(-baseAng),rEnd=rad(-(baseAng+ang)),ex=v.x+L*Math.cos(rEnd),ey=v.y+L*Math.sin(rEnd);
+          if(ang>0){ctx.beginPath();ctx.moveTo(v.x,v.y);if(ang===360)ctx.arc(v.x,v.y,55,0,Math.PI*2);else ctx.arc(v.x,v.y,55,rBase,rEnd,true);ctx.closePath();ctx.fillStyle='rgba(37,99,235,.15)';ctx.fill();}
+          ctx.strokeStyle='#1e293b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(v.x+L*Math.cos(rBase),v.y+L*Math.sin(rBase));ctx.stroke();
+          ctx.strokeStyle='#2563eb';ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(ex,ey);ctx.stroke();
+          ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(ex,ey,12,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(v.x,v.y,7,0,Math.PI*2);ctx.fill();
+          ctx.save();ctx.translate(prot.x,prot.y);ctx.rotate(rad(-prot.rot));
+          ctx.beginPath();ctx.arc(0,0,prot.r,Math.PI,0);ctx.closePath();ctx.fillStyle='rgba(254,249,195,.48)';ctx.fill();
+          ctx.strokeStyle='rgba(180,83,9,.75)';ctx.lineWidth=2;ctx.stroke();
+          ctx.strokeStyle='#dc2626';ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.moveTo(0,-9);ctx.lineTo(0,6);ctx.stroke();
+          ctx.textAlign='center';ctx.font='bold 9.5px sans-serif';ctx.fillStyle='#1d4ed8';
+          for(let d=0;d<=180;d+=5){const rr=rad(-d),len=d%10===0?12:6;ctx.beginPath();ctx.moveTo((prot.r-len)*Math.cos(rr),(prot.r-len)*Math.sin(rr));ctx.lineTo(prot.r*Math.cos(rr),prot.r*Math.sin(rr));ctx.stroke();if(d%10===0)ctx.fillText(d,(prot.r-22)*Math.cos(rr),(prot.r-22)*Math.sin(rr));}
+          ctx.beginPath();ctx.moveTo(0,-prot.r);ctx.lineTo(0,-prot.r-14);ctx.strokeStyle='#16a34a';ctx.stroke();
+          ctx.beginPath();ctx.arc(0,-prot.r-14,8,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.fill();
+          ctx.restore();
+        }
+        function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/r.width*c.width,y:(t.clientY-r.top)/r.height*c.height}}
+        c.onmousedown=c.ontouchstart=e=>{
+          const p=pos(e),L=205,ex=v.x+L*Math.cos(rad(-(baseAng+ang))),ey=v.y+L*Math.sin(rad(-(baseAng+ang)));
+          if(Math.hypot(p.x-ex,p.y-ey)<26){drag='ray';return}
+          const rr=rad(-prot.rot),hx=prot.x+(prot.r+14)*Math.sin(-rr),hy=prot.y-(prot.r+14)*Math.cos(-rr);
+          if(Math.hypot(p.x-hx,p.y-hy)<22){drag='rot';return}
+          if(Math.hypot(p.x-prot.x,p.y-prot.y)<prot.r){drag='prot';off={x:p.x-prot.x,y:p.y-prot.y}}
+        };
+        window.onmousemove=window.ontouchmove=e=>{
+          if(!drag)return;const p=pos(e);
+          if(drag==='ray'){let a=Math.round(norm(deg(Math.atan2(-(p.y-v.y),p.x-v.x))-baseAng));if(a===0&&ang>345)a=360;ang=a;upd();draw()}
+          else if(drag==='rot'){prot.rot=Math.round(norm(deg(Math.atan2(-(p.y-prot.y),p.x-prot.x))-90));upd();draw()}
+          else{prot.x=p.x-off.x;prot.y=p.y-off.y;if(Math.hypot(prot.x-v.x,prot.y-v.y)<14){prot.x=v.x;prot.y=v.y}upd();draw()}
+        };
+        window.onmouseup=window.ontouchend=()=>drag=null;
+        upd();draw();
+      <\/script></body></html>`;
+
+    const DEFAULT_PILOT_COURSES = [
+      {
+        id: "pilot-mat-angulos",
+        institutionId: "GLOBAL_PILOT",
+        classroomId: "",
+        subject: "Matemática",
+        grade: "1.º Año A",
+        status: "published",
+        title: "Ángulos: mirar, medir y comprender",
+        description: "Aprendé qué es un ángulo usando ejemplos cotidianos, cómo alinear el transportador y cómo clasificar ángulos nulos, agudos, rectos, obtusos, llanos y completos.",
+        cover: "",
+        emoji: "📐",
+        modules: [
+          {
+            id: "mod-ang-1",
+            title: "1. ¿Qué es un ángulo y cómo se mide?",
+            description: "Observá la idea en una puerta y después alineá el transportador en el simulador.",
+            blocks: [
+              {
+                id: "b-ang-1",
+                type: "text",
+                title: "La puerta de tu casa es un ángulo en movimiento",
+                content: "Imaginá una puerta:\n• La bisagra donde gira es el VÉRTICE.\n• El marco y la hoja son los LADOS.\n• El espacio que se abre entre ellos es la AMPLITUD, y se mide en grados (°).\n\nClasificación rápida:\n- NULO: 0°\n- AGUDO: menos de 90°\n- RECTO: exactamente 90°\n- OBTUSO: más de 90° y menos de 180°\n- LLANO: exactamente 180°\n- COMPLETO: 360°"
+              },
+              {
+                id: "b-ang-2",
+                type: "app",
+                title: "Simulador: Centrá la cruz roja en el vértice, alineá el 0° y medí",
+                html: EMBEDDED_PROTRACTOR_HTML,
+                url: ""
+              }
+            ]
+          },
+          {
+            id: "mod-ang-2",
+            title: "2. Comprobá lo que aprendiste",
+            description: "Si alguna pregunta no sale, abrí la explicación alternativa ahí mismo.",
+            blocks: [
+              {
+                id: "b-ang-quiz-1",
+                type: "quiz",
+                title: "Pregunta 1: Reconocimiento",
+                mode: "multiple",
+                question: "Si un ángulo mide 125°, ¿cómo se clasifica?",
+                options: [
+                  "Ángulo agudo (porque es menor que 180°)",
+                  "Ángulo recto (porque tiene tres cifras)",
+                  "Ángulo obtuso (porque es mayor que 90° y menor que 180°)"
+                ],
+                correct: 2,
+                reinforceBlockId: "b-ang-ref-1"
+              },
+              {
+                id: "b-ang-ref-1",
+                type: "reinforcement",
+                title: "🛟 Refuerzo: El truco de la esquina de la hoja",
+                content: "Usá la esquina de cualquier hoja (90° exactos): si el ángulo es más cerrado, es AGUDO; si es más abierto (como 125°), es OBTUSO."
+              },
+              {
+                id: "b-ang-quiz-2",
+                type: "quiz",
+                title: "Pregunta 2: Cálculo de complemento",
+                mode: "fill",
+                question: "Dos ángulos juntos forman una esquina recta de 90°. Si uno mide 35°, ¿cuántos grados mide el otro? (Solo el número)",
+                fillAnswer: "55",
+                reinforceBlockId: "b-ang-ref-1"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       3. ESTADO Y AUTENTICACIÓN
+    ===================================================================== */
+    let currentUserProfile = null;
+    let isRegisteringProfile = false;
+    let authMode = "login";
+    let coursesList = [];
+    let activeSubjectFilter = "Todas";
+    let userProgressMap = {};
+    let teacherClassrooms = [];
+    let linkedStudents = [];
+    let studentEnrolledClassrooms = [];
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("registerExtraFields").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Entrar al Campus" : "Crear cuenta";
+      document.getElementById("authErrorMsg").textContent = "";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const password = document.getElementById("authPassword").value;
+      const errEl = document.getElementById("authErrorMsg");
+      const btn = document.getElementById("authSubmitBtn");
+      const originalText = authMode === "login" ? "Entrar al Campus" : "Crear cuenta";
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "⏳ Verificando...";
+
+      try {
+        if (authMode === "register") {
+          const name = document.getElementById("regName").value.trim();
+          const grade = document.getElementById("regGrade").value.trim() || "1.º Año A";
+          const institutionId = (document.getElementById("regInst").value.trim() || "ESC-PILOTO-01").toUpperCase();
+          const assignedRole = document.getElementById("regRole").value === "teacher" ? "teacher" : "student";
+          if (!name) throw new Error("Ingresá tu nombre y apellido.");
+
+          isRegisteringProfile = true;
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          await WiczDB.usuarios.doc(cred.user.uid).set({
+            uid: cred.user.uid,
+            name, email, role: assignedRole, grade,
+            institutionId,
+            enrolledClassrooms: [],
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          isRegisteringProfile = false;
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+        }
+      } catch (err) {
+        isRegisteringProfile = false;
+        const msg = translateAuthError(err);
+        errEl.textContent = msg;
+        showToast("⚠️ " + msg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    function translateAuthError(err) {
+      if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
+        return "Correo o contraseña incorrectos.";
+      }
+      if (err.code === "auth/too-many-requests") {
+        return "Demasiados intentos fallidos. Esperá unos minutos e intentá de nuevo.";
+      }
+      if (err.code === "auth/email-already-in-use") return "Este correo ya está registrado. Iniciá sesión.";
+      if (err.code === "auth/operation-not-allowed") return "Habilitá 'Google' y 'Correo/contraseña' en Firebase Authentication.";
+      if (err.code === "auth/popup-closed-by-user") return "Cancelaste el inicio con Google.";
+      return err.message || "Error al iniciar sesión.";
+    }
+
+    async function signInWithGoogle() {
+      const errEl = document.getElementById("authErrorMsg");
+      errEl.textContent = "";
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await auth.signInWithRedirect(provider);
+          } catch (rErr) {
+            errEl.textContent = translateAuthError(rErr);
+          }
+        } else {
+          errEl.textContent = translateAuthError(err);
+        }
+      }
+    }
+
+    function enterDemoMode(role) {
+      const names = { student: "Alumno Demo", teacher: "Docente Demo" };
+      currentUserProfile = {
+        uid: "demo_" + role,
+        name: names[role] || "Usuario Demo",
+        email: "demo@wiczedu.local",
+        role,
+        grade: "1.º Año A",
+        institutionId: "DEMO-SCHOOL",
+        enrolledClassrooms: role === "student" ? ["aula_demo_1"] : [],
+        isDemo: true
+      };
+      userProgressMap = {};
+      bootAuthenticatedUI();
+    }
+
+    async function logoutUser() {
+      closeClassroomChat();
+      if (currentUserProfile && !currentUserProfile.isDemo) await auth.signOut();
+      currentUserProfile = null;
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("authScreen").style.display = "flex";
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) return;
+      if (isRegisteringProfile) {
+        await new Promise(r => setTimeout(r, 600));
+      }
+      try {
+        const emailLower = (user.email || "").toLowerCase();
+        const doc = await WiczDB.usuarios.doc(user.uid).get();
+
+        // Si es la primera vez que entra con Google y aún no tiene perfil, le preguntamos su rol una sola vez
+        if (!doc.exists) {
+          window._pendingGoogleUser = user;
+          document.getElementById("authScreen").style.display = "none";
+          document.getElementById("googleRolePickerModal").style.display = "flex";
+          return;
+        }
+
+        const data = doc.data();
+        const nowIso = new Date().toLocaleString("es-AR");
+        await WiczDB.usuarios.doc(user.uid).set({
+          ...data,
+          lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLoginText: nowIso
+        }, { merge: true });
+
+        currentUserProfile = {
+          ...data, uid: user.uid,
+          enrolledClassrooms: Array.isArray(data.enrolledClassrooms) ? data.enrolledClassrooms : [],
+          lastLoginText: nowIso, isDemo: false
+        };
+
+        await loadUserProgressFromFirebase();
+        bootAuthenticatedUI();
+      } catch (err) {
+        console.error("Error cargando perfil:", err);
+        showToast("⚠️ Error cargando tu perfil: " + err.message);
+      }
+    });
+
+    async function confirmFirstGoogleRole(chosenRole) {
+      const user = window._pendingGoogleUser;
+      if (!user) return;
+      const modal = document.getElementById("googleRolePickerModal");
+      const safeRole = chosenRole === "teacher" ? "teacher" : "student";
+      const emailLower = (user.email || "").toLowerCase();
+      const nowIso = new Date().toLocaleString("es-AR");
+
+      const newProfile = {
+        uid: user.uid,
+        name: user.displayName || emailLower.split("@")[0] || "Usuario",
+        email: emailLower,
+        role: safeRole,
+        grade: "1.º Año A",
+        institutionId: "ESC-PILOTO-01",
+        enrolledClassrooms: [],
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+        lastLoginText: nowIso
+      };
+
+      try {
+        await WiczDB.usuarios.doc(user.uid).set(newProfile);
+        window._pendingGoogleUser = null;
+        modal.style.display = "none";
+        currentUserProfile = { ...newProfile, isDemo: false };
+        await loadUserProgressFromFirebase();
+        bootAuthenticatedUI();
+      } catch (err) {
+        showToast("⚠️ Error guardando tu rol: " + err.message);
+      }
+    }
+
+    async function switchActiveRoleView(newRole) {
+      if (!currentUserProfile) return;
+      const safeRole = newRole === "teacher" ? "teacher" : "student";
+      currentUserProfile.role = safeRole;
+
+      document.getElementById("switchRoleStudent")?.classList.toggle("active", safeRole === "student");
+      document.getElementById("switchRoleTeacher")?.classList.toggle("active", safeRole === "teacher");
+
+      const roleLabels = { student: "Alumno/a", teacher: "Docente" };
+      document.getElementById("topbarUserBadge").textContent = `👤 ${currentUserProfile.name} (${roleLabels[safeRole]})`;
+
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("view-" + safeRole).classList.add("active");
+
+      if (safeRole === "student") {
+        await loadStudentEnrolledClassrooms();
+        renderStudentCatalog();
+      } else {
+        document.getElementById("instBadgeTeacher").textContent = currentUserProfile.institutionId;
+        await loadTeacherClassroomsAndStudents();
+        renderTeacherCoursesList();
+      }
+    }
+
+    async function bootAuthenticatedUI() {
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("demoBanner").style.display = currentUserProfile.isDemo ? "block" : "none";
+      const switcherBar = document.getElementById("roleSwitcherBar");
+      if (switcherBar) switcherBar.style.display = "none";
+
+      const targetView = currentUserProfile.role === "teacher" ? "teacher" : "student";
+      const roleLabels = { student: "Alumno/a", teacher: "Docente" };
+      document.getElementById("topbarInstLabel").textContent = "Campus Interactivo";
+      document.getElementById("topbarUserBadge").textContent = currentUserProfile.isDemo
+        ? `👤 ${currentUserProfile.name}`
+        : `👤 ${currentUserProfile.name} (${roleLabels[targetView]})`;
+
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("switchRoleStudent")?.classList.toggle("active", targetView === "student");
+      document.getElementById("switchRoleTeacher")?.classList.toggle("active", targetView === "teacher");
+      document.getElementById("view-" + targetView).classList.add("active");
+
+      await loadWiczCourses();
+
+      if (targetView === "student") {
+        document.getElementById("studentWelcomeTitle").textContent = `¡Hola, ${currentUserProfile.name.split(" ")[0]}! 👋`;
+        document.getElementById("studentGradeTag").textContent = currentUserProfile.grade.toUpperCase();
+        document.getElementById("studentLastLoginDisplay").textContent = currentUserProfile.lastLoginText || "Sesión actual";
+
+        if (pendingInviteCode) {
+          const codeToJoin = pendingInviteCode;
+          pendingInviteCode = "";
+          document.getElementById("joinCodeInput").value = codeToJoin;
+          await joinClassroomByCode(true);
+        }
+
+        await loadStudentEnrolledClassrooms();
+        renderStudentCatalog();
+      } else {
+        document.getElementById("instBadgeTeacher").textContent = currentUserProfile.institutionId;
+        await loadTeacherClassroomsAndStudents();
+        renderTeacherCoursesList();
+      }
+    }
+
+    /* =====================================================================
+       4. AULAS, VINCULACIÓN PROFESOR-ALUMNO Y CHAT EN VIVO
+    ===================================================================== */
+    function generateClassroomCode(subject, grade) {
+      const subPrefix = (subject || "MAT").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase();
+      const grPrefix = (grade || "1A").replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase();
+      return `${subPrefix}-${grPrefix}-${Math.floor(100 + Math.random() * 900)}`;
+    }
+
+    async function createTeacherClassroom() {
+      const subject = document.getElementById("newClassSubject").value;
+      const grade = document.getElementById("newClassGrade").value.trim() || "1.º Año A";
+      const name = document.getElementById("newClassName").value.trim();
+      if (!name) { showToast("Escribí un nombre visible para tu aula."); return; }
+
+      const id = "aula_" + Date.now();
+      const code = generateClassroomCode(subject, grade);
+      const classroom = {
+        id, code, name, subject, grade,
+        teacherUid: currentUserProfile.uid,
+        teacherName: currentUserProfile.name,
+        institutionId: currentUserProfile.institutionId,
+        meetUrl: `https://meet.jit.si/WICZ-EDU-${currentUserProfile.institutionId}-${code}`,
+        isLive: false
+      };
+
+      try {
+        if (!currentUserProfile.isDemo) {
+          await WiczDB.aulas.doc(id).set({ ...classroom, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        }
+        teacherClassrooms.unshift(classroom);
+        document.getElementById("newClassName").value = "";
+        renderTeacherClassroomsUI();
+        populateClassroomSelectors();
+        showToast(`✅ Aula creada. Código: ${code}`);
+      } catch (err) { showToast("Error creando aula: " + err.message); }
+    }
+
+    async function deleteTeacherClassroom(aulaId) {
+      if (!currentUserProfile.isDemo) await WiczDB.aulas.doc(aulaId).delete();
+      teacherClassrooms = teacherClassrooms.filter(a => a.id !== aulaId);
+      renderTeacherClassroomsUI();
+      populateClassroomSelectors();
+      showToast("🗑️ Aula eliminada");
+    }
+
+    function generateDefaultJitsiForAula(aulaId) {
+      const aula = teacherClassrooms.find(a => a.id === aulaId);
+      if (!aula) return;
+      const inp = document.getElementById("meetInput_" + aulaId);
+      if (inp) inp.value = `https://meet.jit.si/WICZ-EDU-${currentUserProfile.institutionId}-${aula.code}`;
+    }
+
+    async function saveAndToggleClassroomLive(aulaId, turnOn) {
+      const aula = teacherClassrooms.find(a => a.id === aulaId);
+      if (!aula) return;
+      const inp = document.getElementById("meetInput_" + aulaId);
+      let url = (inp ? inp.value.trim() : aula.meetUrl || "").trim();
+      if (!url) url = `https://meet.jit.si/WICZ-EDU-${currentUserProfile.institutionId}-${aula.code}`;
+      if (!url.startsWith("http")) url = "https://" + url;
+
+      aula.meetUrl = url;
+      aula.isLive = turnOn;
+      try {
+        if (!currentUserProfile.isDemo) {
+          await WiczDB.aulas.doc(aulaId).update({ meetUrl: url, isLive: turnOn, liveUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        }
+        renderTeacherClassroomsUI();
+        if (turnOn) window.open(url, "_blank", "noopener,noreferrer");
+      } catch (err) { showToast("Error actualizando sala: " + err.message); }
+    }
+
+    function inviteClassroomWhatsApp(aulaId) {
+      const aula = teacherClassrooms.find(a => a.id === aulaId);
+      if (!aula) return;
+      const text = `¡Hola! 👋 Te invito a unirte a mi aula de *${aula.name}* (${aula.subject} · ${aula.grade}) en *WICZ EDU*.\n\n🔑 Código de aula:\n*${aula.code}*`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function copyClassroomCode(code) {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`📋 Código copiado: ${code}`);
+    }
+
+    async function loadTeacherClassroomsAndStudents() {
+      if (currentUserProfile?.isDemo) {
+        if (!teacherClassrooms.length) {
+          teacherClassrooms = [{
+            id: "aula_demo_1", code: "MAT-1A-101", name: "Matemática 1.º A (Demo)",
+            subject: "Matemática", grade: "1.º Año A", teacherUid: "demo_teacher", teacherName: "Docente Demo",
+            meetUrl: "https://meet.jit.si/WICZ-EDU-DEMO-MAT-1A-101", isLive: false
+          }];
+        }
+        renderTeacherClassroomsUI();
+        populateClassroomSelectors();
+        return;
+      }
+
+      try {
+        const snap = await WiczDB.aulas
+          .where("institutionId", "==", currentUserProfile.institutionId)
+          .where("teacherUid", "==", currentUserProfile.uid)
+          .get();
+        teacherClassrooms = [];
+        snap.forEach(doc => teacherClassrooms.push({ id: doc.id, ...doc.data() }));
+
+        const myIds = teacherClassrooms.map(a => a.id);
+        linkedStudents = [];
+        if (myIds.length > 0) {
+          const stSnap = await WiczDB.usuarios
+            .where("institutionId", "==", currentUserProfile.institutionId)
+            .where("role", "==", "student")
+            .get();
+          stSnap.forEach(doc => {
+            const st = doc.data();
+            if ((st.enrolledClassrooms || []).some(cid => myIds.includes(cid))) linkedStudents.push(st);
+          });
+        }
+        renderTeacherClassroomsUI();
+        populateClassroomSelectors();
+      } catch (err) { console.error(err); }
+    }
+
+    function openClassroomChatById(aulaId) {
+      const aula = teacherClassrooms.find(a => a.id === aulaId) || studentEnrolledClassrooms.find(a => a.id === aulaId);
+      openClassroomChat(aulaId, aula ? aula.name : "Aula");
+    }
+
+    function renderTeacherClassroomsUI() {
+      const container = document.getElementById("teacherClassroomsList");
+      if (!container) return;
+      if (!teacherClassrooms.length) {
+        container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px;border:1px dashed #cbd5e1;border-radius:12px;">Todavía no creaste ninguna aula.</div>`;
+        return;
+      }
+      container.innerHTML = teacherClassrooms.map(aula => {
+        const studentsInAula = linkedStudents.filter(st => (st.enrolledClassrooms || []).includes(aula.id));
+        const defaultMeet = aula.meetUrl || `https://meet.jit.si/WICZ-EDU-${currentUserProfile.institutionId}-${aula.code}`;
+        return `
+          <div style="border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;background:#fafcff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <span class="badge badge-blue">${escapeHtml(aula.subject)}</span>
+                <span class="badge badge-gray">${escapeHtml(aula.grade)}</span>
+                ${aula.isLive ? `<span class="badge badge-red">🔴 EN VIVO</span>` : ""}
+                <h4 style="margin:6px 0 2px;color:var(--navy);font-size:16px;">${escapeHtml(aula.name)}</h4>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="classroom-code-pill">${escapeHtml(aula.code)}</span>
+                <button class="btn btn-primary btn-sm" onclick="openClassroomChatById('${aula.id}')">💬 Chat</button>
+                <button class="btn btn-whatsapp btn-sm" onclick="inviteClassroomWhatsApp('${aula.id}')">📲 Invitar</button>
+                <button class="btn btn-soft btn-sm" onclick="copyClassroomCode('${escapeHtml(aula.code)}')">📋</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTeacherClassroom('${aula.id}')">🗑️</button>
+              </div>
+            </div>
+            <div class="meet-config-box">
+              <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px;">📹 Clase en Vivo (Meet / Zoom / Jitsi):</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="meetInput_${aula.id}" value="${escapeHtml(defaultMeet)}" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
+                <button class="btn btn-soft btn-sm" onclick="generateDefaultJitsiForAula('${aula.id}')">⚡ Jitsi</button>
+                ${aula.isLive
+                  ? `<button class="btn btn-danger btn-sm" onclick="saveAndToggleClassroomLive('${aula.id}', false)">⏹ Finalizar</button>
+                     <a href="${escapeHtml(defaultMeet)}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">↗ Abrir</a>`
+                  : `<button class="btn btn-live btn-sm" onclick="saveAndToggleClassroomLive('${aula.id}', true)">🔴 Iniciar Vivo</button>`}
+              </div>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
+              Alumnos vinculados (${studentsInAula.length}):
+              ${studentsInAula.length ? studentsInAula.map(s => `<span class="badge badge-green">🎒 ${escapeHtml(s.name)}</span>`).join(" ") : "<em>Aún sin alumnos</em>"}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function populateClassroomSelectors() {
+      const bSelect = document.getElementById("bClassroomSelect");
+      if (bSelect) {
+        const cur = bSelect.value;
+        bSelect.innerHTML = `<option value="">🌐 Para todas mis aulas (sin aula específica)</option>` + teacherClassrooms.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.code)})</option>`).join("");
+        if (cur) bSelect.value = cur;
+      }
+      const tFilter = document.getElementById("trackingClassroomFilter");
+      if (tFilter) tFilter.innerHTML = `<option value="ALL">Todas mis aulas (${teacherClassrooms.length})</option>` + teacherClassrooms.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join("");
+      const aFilter = document.getElementById("attClassroomFilter");
+      if (aFilter) {
+        const curA = aFilter.value;
+        aFilter.innerHTML = `<option value="ALL">Todas mis aulas (${teacherClassrooms.length})</option>` + teacherClassrooms.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.code)})</option>`).join("");
+        if (curA && [...aFilter.options].some(o => o.value === curA)) aFilter.value = curA;
+      }
+    }
+
+    function syncBuilderSubjectFromClassroom() {
+      const selId = document.getElementById("bClassroomSelect").value;
+      const aula = teacherClassrooms.find(a => a.id === selId);
+      if (aula) {
+        document.getElementById("bSubject").value = aula.subject;
+        document.getElementById("bGrade").value = aula.grade;
+        updateBuilderPreview();
+      }
+    }
+
+    async function joinClassroomByCode(silentAuto = false) {
+      const rawCode = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+      if (!rawCode) { if (!silentAuto) showToast("Ingresá el código de aula."); return; }
+      if (currentUserProfile?.isDemo) { if (!silentAuto) showToast("Creá tu cuenta para unirte."); return; }
+
+      try {
+        const snap = await WiczDB.aulas
+          .where("code", "==", rawCode)
+          .limit(1)
+          .get();
+
+        if (snap.empty) {
+          if (!silentAuto) showToast(`No encontramos el aula "${rawCode}". Revisá el código.`);
+          return;
+        }
+        const aula = { id: snap.docs[0].id, ...snap.docs[0].data() };
+        const currentEnrolled = currentUserProfile.enrolledClassrooms || [];
+        if (currentEnrolled.includes(aula.id)) {
+          document.getElementById("joinCodeInput").value = "";
+          if (!silentAuto) showToast(`Ya estás inscripto/a en "${aula.name}".`);
+          return;
+        }
+        const updatedEnrolled = [...currentEnrolled, aula.id];
+        await WiczDB.usuarios.doc(currentUserProfile.uid).update({ enrolledClassrooms: updatedEnrolled });
+        currentUserProfile.enrolledClassrooms = updatedEnrolled;
+        document.getElementById("joinCodeInput").value = "";
+        await loadStudentEnrolledClassrooms();
+        renderStudentCatalog();
+        showToast(`🎉 ¡Te uniste a "${aula.name}"!`);
+      } catch (err) { if (!silentAuto) showToast("Error al unirse: " + err.message); }
+    }
+
+    async function loadStudentEnrolledClassrooms() {
+      studentEnrolledClassrooms = [];
+      if (currentUserProfile?.isDemo) {
+        studentEnrolledClassrooms = [{
+          id: "aula_demo_1", code: "MAT-1A-101", name: "Matemática 1.º A (Demo)",
+          subject: "Matemática", teacherName: "Docente Demo",
+          meetUrl: "https://meet.jit.si/WICZ-EDU-DEMO-MAT-1A-101", isLive: true
+        }];
+        renderStudentEnrolledCards();
+        return;
+      }
+      const ids = currentUserProfile?.enrolledClassrooms || [];
+      if (!ids.length) { document.getElementById("studentEnrolledList").innerHTML = ""; return; }
+      for (const cid of ids) {
+        const doc = await WiczDB.aulas.doc(cid).get();
+        if (doc.exists) studentEnrolledClassrooms.push({ id: doc.id, ...doc.data() });
+      }
+      renderStudentEnrolledCards();
+    }
+
+    function renderStudentEnrolledCards() {
+      const container = document.getElementById("studentEnrolledList");
+      if (!container) return;
+      container.innerHTML = studentEnrolledClassrooms.map(a => `
+        <div class="enrolled-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-green">✔ Inscripto</span>
+              <strong style="display:block;color:var(--navy);font-size:15px;margin-top:4px;">${escapeHtml(a.name)}</strong>
+              <small style="color:var(--muted);">Prof. ${escapeHtml(a.teacherName)}</small>
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="openClassroomChatById('${a.id}')">💬 Chat</button>
+          </div>
+          ${a.isLive && safeUrl(a.meetUrl)
+            ? `<div class="live-banner-pulse"><span>🟢 CLASE EN VIVO</span><a href="${escapeHtml(a.meetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">📹 Entrar</a></div>`
+            : `<div style="margin-top:8px;font-size:12px;color:var(--muted);">📹 Videollamada inactiva por ahora.</div>`}
+        </div>`).join("");
+    }
+
+    /* ================= CHAT EN VIVO ================= */
+    let activeChatAulaId = null;
+    let unsubscribeChatListener = null;
+    let demoChatMessages = [{ senderName: "Docente Demo", senderRole: "teacher", text: "¡Bienvenidos al chat del aula!", timeText: "10:00" }];
+
+    function openClassroomChat(aulaId, aulaName) {
+      activeChatAulaId = aulaId;
+      document.getElementById("chatModalTitle").textContent = `💬 Chat · ${aulaName}`;
+      document.getElementById("classroomChatModal").style.display = "flex";
+      const feed = document.getElementById("chatMessagesFeed");
+      feed.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;">Cargando...</div>`;
+      if (unsubscribeChatListener) { unsubscribeChatListener(); unsubscribeChatListener = null; }
+      if (currentUserProfile?.isDemo) { renderChatMessagesList(demoChatMessages); return; }
+      unsubscribeChatListener = WiczDB.aulas.doc(aulaId).collection("mensajes").orderBy("createdAt", "asc").limitToLast(60)
+        .onSnapshot(snap => {
+          const msgs = []; snap.forEach(doc => msgs.push(doc.data()));
+          renderChatMessagesList(msgs);
+        }, err => { feed.innerHTML = `<div style="color:var(--red);font-size:13px;">Error: ${escapeHtml(err.message)}</div>`; });
+    }
+
+    function closeClassroomChat() {
+      document.getElementById("classroomChatModal").style.display = "none";
+      activeChatAulaId = null;
+      if (unsubscribeChatListener) { unsubscribeChatListener(); unsubscribeChatListener = null; }
+    }
+
+    function renderChatMessagesList(msgs) {
+      const feed = document.getElementById("chatMessagesFeed");
+      feed.innerHTML = msgs.length ? msgs.map(m => {
+        const isMine = m.senderUid === currentUserProfile?.uid;
+        const isTeacher = m.senderRole === "teacher";
+        return `<div class="chat-bubble ${isMine ? "mine" : ""} ${isTeacher ? "teacher-msg" : ""}">
+          <div class="chat-meta"><span>${isTeacher ? "👩‍🏫 " : "🎒 "}${escapeHtml(m.senderName || "Usuario")}</span><span>${escapeHtml(m.timeText || "")}</span></div>
+          <div>${escapeHtml(m.text || "")}</div></div>`;
+      }).join("") : `<div style="text-align:center;color:var(--muted);font-size:13px;margin-top:20px;">Escribí el primer mensaje.</div>`;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function sendClassroomChatMessage(e) {
+      e.preventDefault();
+      if (!activeChatAulaId || !currentUserProfile) return;
+      const inp = document.getElementById("chatMessageInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      const payload = {
+        senderUid: currentUserProfile.uid, senderName: currentUserProfile.name,
+        senderRole: currentUserProfile.role, institutionId: currentUserProfile.institutionId,
+        text, timeText: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      };
+      if (currentUserProfile.isDemo) { demoChatMessages.push(payload); renderChatMessagesList(demoChatMessages); return; }
+      try { await WiczDB.aulas.doc(activeChatAulaId).collection("mensajes").add({ ...payload, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); }
+      catch (err) { showToast("No se pudo enviar: " + err.message); }
+    }
+
+    /* =====================================================================
+       5. PROGRESO Y CAMPUS
+    ===================================================================== */
+    function makeProgressKey(courseId, blockId) { return `${courseId}__${blockId}`; }
+
+    async function loadUserProgressFromFirebase() {
+      userProgressMap = {};
+      if (!currentUserProfile || currentUserProfile.isDemo) return;
+      try {
+        const snap = await WiczDB.progreso.where("institutionId", "==", currentUserProfile.institutionId).where("uid", "==", currentUserProfile.uid).get();
+        snap.forEach(doc => { const d = doc.data(); if (d.courseId && d.blockId) userProgressMap[makeProgressKey(d.courseId, d.blockId)] = d; });
+      } catch (e) {}
+    }
+
+    async function recordGranularProgress(courseId, blockId, blockTitle, eventType) {
+      if (!currentUserProfile) return;
+      const course = coursesList.find(c => c.id === courseId);
+      const key = makeProgressKey(courseId, blockId);
+      const prev = userProgressMap[key] || { attempts: 0, errors: 0, reinforced: 0 };
+      const nextStatus = (eventType === "started" && ["completed", "quiz_passed"].includes(prev.status)) ? prev.status : eventType;
+      const updated = {
+        uid: currentUserProfile.uid, studentName: currentUserProfile.name,
+        institutionId: currentUserProfile.institutionId, classroomId: course?.classroomId || "",
+        courseId, blockId, blockTitle, status: nextStatus,
+        attempts: prev.attempts + (eventType.startsWith("quiz_") ? 1 : 0),
+        errors: prev.errors + (eventType === "quiz_failed" ? 1 : 0),
+        reinforced: prev.reinforced + (eventType === "reinforcement_used" ? 1 : 0)
+      };
+      userProgressMap[key] = updated;
+      if (!currentUserProfile.isDemo) {
+        await WiczDB.progreso.doc(`${currentUserProfile.uid}_${courseId}_${blockId}`).set({ ...updated, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+      }
+    }
+
+    function filterBySubject(subject, btn) {
+      activeSubjectFilter = subject;
+      document.querySelectorAll(".subject-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderStudentCatalog();
+    }
+
+    function renderStudentCatalog() {
+      const grid = document.getElementById("studentCoursesGrid");
+      const enrolledIds = currentUserProfile?.enrolledClassrooms || [];
+      const accessible = coursesList.filter(c => (c.status || "published") === "published" && (!c.classroomId || enrolledIds.includes(c.classroomId)));
+      const filtered = activeSubjectFilter === "Todas" ? accessible : accessible.filter(c => (c.subject || "").toLowerCase() === activeSubjectFilter.toLowerCase());
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No hay clases en <strong>${escapeHtml(activeSubjectFilter)}</strong>. Ingresá el código de aula de tu docente arriba.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(c => {
+        const evalBlocks = (c.modules || []).flatMap(m => (m.blocks || []).filter(b => b.type !== "reinforcement"));
+        const doneCount = evalBlocks.filter(b => ["viewed", "completed", "quiz_passed"].includes(userProgressMap[makeProgressKey(c.id, b.id)]?.status)).length;
+        const pct = evalBlocks.length ? Math.round((doneCount / evalBlocks.length) * 100) : 0;
+        return `<article class="course-card">
+          <div class="course-cover">${c.cover ? `<img src="${escapeHtml(c.cover)}" alt="${escapeHtml(c.title)}">` : (c.emoji || "📘")}</div>
+          <div class="course-body">
+            <div><span class="badge badge-blue">${escapeHtml(c.subject || "Materia")}</span> ${c.classroomName ? `<span class="badge badge-purple">🏫 ${escapeHtml(c.classroomName)}</span>` : `<span class="badge badge-gray">${escapeHtml(c.grade || "1.º Año")}</span>`}</div>
+            <h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.description || "")}</p>
+            <div class="progress-wrap"><div class="progress-head"><span>Avance</span><span>${pct}% (${doneCount}/${evalBlocks.length})</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openStudentLesson('${c.id}')">Entrar a la clase →</button>
+          </div></article>`;
+      }).join("");
+    }
+
+    function openStudentLesson(courseId) {
+      const course = coursesList.find(c => c.id === courseId);
+      if (!course) return;
+      document.getElementById("studentCatalogArea").style.display = "none";
+      document.getElementById("studentLessonArea").style.display = "block";
+      document.getElementById("lessonMetaTag").textContent = `${(course.subject || "MATERIA").toUpperCase()} · ${(course.classroomName || course.grade || "1.º AÑO").toUpperCase()}`;
+      document.getElementById("lessonViewTitle").textContent = course.title;
+      document.getElementById("lessonViewDesc").textContent = course.description || "";
+      const container = document.getElementById("lessonBlocksContainer");
+      container.innerHTML = "";
+      (course.modules || []).forEach((mod, mIdx) => {
+        const mDiv = document.createElement("div"); mDiv.className = "module-divider";
+        mDiv.innerHTML = `<h2>${escapeHtml(mod.title || "Sección " + (mIdx + 1))}</h2><p>${escapeHtml(mod.description || "")}</p>`;
+        container.appendChild(mDiv);
+        (mod.blocks || []).forEach(b => container.appendChild(renderBlockElement(b, { isPreview: false, courseId: course.id, courseObj: course })));
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeStudentLesson() {
+      document.getElementById("studentLessonArea").style.display = "none";
+      document.getElementById("studentCatalogArea").style.display = "block";
+      renderStudentCatalog();
+    }
+
+    function renderBlockElement(b, { isPreview = false, courseId = "", courseObj = null } = {}) {
+      const card = document.createElement("div");
+      card.className = "student-block" + (b.type === "reinforcement" ? " reinforcement-block" : "");
+      const typeNames = { slide: "🖼️ Diapositiva", text: "📖 Explicación", image: "🌄 Imagen", video: "🎬 Video", app: "🕹️ Simulador Interactivo", quiz: "📝 Evaluación", reinforcement: "🛟 Refuerzo", pdf: "📄 PDF", link: "🔗 Enlace" };
+      const tag = document.createElement("div"); tag.className = "block-tag"; tag.textContent = typeNames[b.type] || "Contenido"; card.appendChild(tag);
+      if (b.title) { const h = document.createElement("h3"); h.textContent = b.title; card.appendChild(h); }
+      if (b.content) { const p = document.createElement("p"); p.textContent = b.content; card.appendChild(p); }
+      if ((b.type === "image" || b.type === "slide") && safeUrl(b.url)) { const img = document.createElement("img"); img.src = safeUrl(b.url); card.appendChild(img); }
+      if (b.type === "video" && safeUrl(b.url)) { const f = document.createElement("iframe"); f.src = youtubeEmbed(b.url); f.style.cssText = "width:100%;height:320px;border:0;border-radius:12px;"; f.allowFullscreen = true; card.appendChild(f); }
+      if ((b.type === "pdf" || b.type === "link") && safeUrl(b.url)) {
+        const a = document.createElement("a"); a.href = safeUrl(b.url); a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "btn btn-soft";
+        a.textContent = b.type === "pdf" ? "📄 Abrir PDF" : "🔗 Abrir enlace";
+        if (!isPreview) a.onclick = () => recordGranularProgress(courseId, b.id, b.title, "viewed");
+        card.appendChild(a);
+      }
+      if (b.type === "app") {
+        const shell = createSandboxedInteractiveShell(b.html, b.url, () => { if (!isPreview) recordGranularProgress(courseId, b.id, b.title, "started"); });
+        if (shell) card.appendChild(shell);
+      }
+      if (b.type === "quiz") card.appendChild(createInteractiveQuizBox(b, { isPreview, courseId, courseObj }));
+      if (!isPreview && b.type !== "quiz") {
+        const footer = document.createElement("div"); footer.className = "block-footer-bar";
+        const curSt = userProgressMap[makeProgressKey(courseId, b.id)]?.status;
+        const isDone = curSt === "viewed" || curSt === "completed";
+        const btnDone = document.createElement("button");
+        btnDone.className = isDone ? "btn btn-green btn-sm" : "btn btn-soft btn-sm";
+        btnDone.textContent = isDone ? "✔ Completado" : "✔ Marcar comprendido";
+        btnDone.onclick = async () => { await recordGranularProgress(courseId, b.id, b.title, b.type === "app" ? "completed" : "viewed"); btnDone.className = "btn btn-green btn-sm"; btnDone.textContent = "✔ Completado"; };
+        footer.appendChild(btnDone); card.appendChild(footer);
+      }
+      return card;
+    }
+
+    function createSandboxedInteractiveShell(html, url, onStartCallback) {
+      if (!html && !safeUrl(url)) return null;
+      const shell = document.createElement("div"); shell.className = "activity-shell";
+      const toolbar = document.createElement("div"); toolbar.className = "activity-toolbar";
+      toolbar.innerHTML = `<span style="font-size:12px;font-weight:700;">🔒 Entorno interactivo seguro</span>`;
+      const fsBtn = document.createElement("button"); fsBtn.className = "btn btn-navy btn-sm"; fsBtn.textContent = "⛶ Ampliar";
+      fsBtn.onclick = () => {
+        if (onStartCallback) onStartCallback();
+        const isFs = shell.classList.toggle("activity-fullscreen");
+        fsBtn.textContent = isFs ? "✕ Cerrar" : "⛶ Ampliar";
+        document.body.style.overflow = isFs ? "hidden" : "";
+      };
+      toolbar.appendChild(fsBtn);
+      const frame = document.createElement("iframe"); frame.className = "activity-frame"; frame.setAttribute("sandbox", "allow-scripts");
+      if (html) frame.srcdoc = html; else frame.src = safeUrl(url);
+      shell.addEventListener("pointerdown", () => { if (onStartCallback) onStartCallback(); }, { once: true });
+      shell.append(toolbar, frame); return shell;
+    }
+
+    function findReinforcementBlock(courseObj, block) {
+      if (!courseObj) return null;
+      const all = (courseObj.modules || []).flatMap(m => m.blocks || []);
+      return (block.reinforceBlockId && all.find(x => x.id === block.reinforceBlockId)) || all.find(x => x.type === "reinforcement") || null;
+    }
+
+    function createInteractiveQuizBox(b, { isPreview = false, courseId = "", courseObj = null } = {}) {
+      const box = document.createElement("div"); box.className = "quiz-box";
+      if (b.mode === "html") { const s = createSandboxedInteractiveShell(b.html, b.url, () => { if (!isPreview) recordGranularProgress(courseId, b.id, b.title, "started"); }); if (s) box.appendChild(s); return box; }
+      const qTitle = document.createElement("div"); qTitle.style.cssText = "font-weight:800;font-size:15.5px;margin-bottom:10px;"; qTitle.textContent = b.question || "Respondé:"; box.appendChild(qTitle);
+      const feedback = document.createElement("div"); feedback.className = "quiz-feedback";
+      const reinfBlock = findReinforcementBlock(courseObj, b);
+      const reinfBtn = document.createElement("button"); reinfBtn.className = "btn btn-amber btn-sm"; reinfBtn.style.cssText = "margin-top:10px;display:none;"; reinfBtn.textContent = "🛟 Ver explicación alternativa";
+      const reinfDrawer = document.createElement("div"); reinfDrawer.className = "inline-reinforcement-drawer";
+      reinfDrawer.innerHTML = reinfBlock ? `<h4>${escapeHtml(reinfBlock.title)}</h4><p>${escapeHtml(reinfBlock.content)}</p>` : `<h4>🛟 Pista</h4><p>Revisá la explicación anterior y volvé a intentarlo.</p>`;
+      reinfBtn.onclick = async () => { reinfDrawer.style.display = "block"; reinfBtn.textContent = "✔ Ayuda consultada"; if (!isPreview) await recordGranularProgress(courseId, reinfBlock?.id || (b.id + "_help"), "Refuerzo", "reinforcement_used"); };
+      const btnCheck = document.createElement("button"); btnCheck.className = "btn btn-primary"; btnCheck.style.cssText = "margin-top:10px;margin-right:8px;"; btnCheck.textContent = "✔ Comprobar";
+
+      if (b.mode === "multiple" || b.mode === "truefalse") {
+        const opts = b.mode === "truefalse" ? ["Verdadero", "Falso"] : (b.options || []);
+        const group = (isPreview ? "prev_" : "q_") + b.id;
+        opts.forEach((optText, idx) => { const l = document.createElement("label"); l.className = "quiz-option"; const r = document.createElement("input"); r.type = "radio"; r.name = group; r.value = idx; l.append(r, document.createTextNode(optText)); box.appendChild(l); });
+        btnCheck.onclick = async () => {
+          const chosen = box.querySelector(`input[name="${group}"]:checked`);
+          if (!chosen) { feedback.className = "quiz-feedback quiz-bad"; feedback.textContent = "⚠️ Seleccioná una opción."; return; }
+          const ok = Number(chosen.value) === Number(b.correct || 0);
+          if (!isPreview) await recordGranularProgress(courseId, b.id, b.title, ok ? "quiz_passed" : "quiz_failed");
+          feedback.className = ok ? "quiz-feedback quiz-good" : "quiz-feedback quiz-bad";
+          feedback.textContent = ok ? "🎉 ¡Correcto!" : "❌ Todavía no. Abrí la ayuda y volvé a probar.";
+          if (!ok) reinfBtn.style.display = "inline-flex";
+        };
+      } else if (b.mode === "fill") {
+        const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Tu respuesta..."; inp.style.cssText = "width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1;"; box.appendChild(inp);
+        btnCheck.onclick = async () => {
+          const ok = Boolean(inp.value.trim() && inp.value.trim().toLowerCase() === (b.fillAnswer || "").trim().toLowerCase());
+          if (!isPreview) await recordGranularProgress(courseId, b.id, b.title, ok ? "quiz_passed" : "quiz_failed");
+          feedback.className = ok ? "quiz-feedback quiz-good" : "quiz-feedback quiz-bad";
+          feedback.textContent = ok ? "🎉 ¡Exacto!" : "❌ No coincide. Abrí la ayuda.";
+          if (!ok) reinfBtn.style.display = "inline-flex";
+        };
+      }
+      box.append(btnCheck, reinfBtn, feedback, reinfDrawer); return box;
+    }
+
+    /* =====================================================================
+       6. CONSTRUCTOR DOCENTE Y CURSOS
+    ===================================================================== */
+    let builderModules = [], builderActiveModId = null, builderEditingCourseId = null;
+
+    function resetBuilderNewCourse() {
+      builderEditingCourseId = null; builderModules = []; builderActiveModId = null;
+      document.getElementById("bCourseIdDisplay").value = "Nueva clase";
+      document.getElementById("bTitle").value = ""; document.getElementById("bDesc").value = "";
+      document.getElementById("bCoverUrl").value = "";
+      document.getElementById("builderStatusMsg").textContent = "✨ Formulario limpio listo.";
+      renderBuilderModules(); renderBuilderBlocks(); updateBuilderPreview();
+    }
+
+    function builderAddModule() {
+      const title = document.getElementById("bNewModTitle").value.trim();
+      if (!title) { showToast("Escribí el nombre de la sección."); return; }
+      const mod = { id: "mod_" + Date.now(), title, description: document.getElementById("bNewModDesc").value.trim(), blocks: [] };
+      builderModules.push(mod); builderActiveModId = mod.id;
+      document.getElementById("bNewModTitle").value = ""; document.getElementById("bNewModDesc").value = "";
+      renderBuilderModules(); renderBuilderBlocks(); updateBuilderPreview();
+    }
+
+    function moveBuilderModule(i, dir) { const t = i + dir; if (t < 0 || t >= builderModules.length) return; [builderModules[i], builderModules[t]] = [builderModules[t], builderModules[i]]; renderBuilderModules(); updateBuilderPreview(); }
+    function selectBuilderModule(id) { builderActiveModId = id; renderBuilderModules(); renderBuilderBlocks(); }
+    function removeBuilderModule(id) { builderModules = builderModules.filter(m => m.id !== id); if (builderActiveModId === id) builderActiveModId = builderModules[0]?.id || null; renderBuilderModules(); renderBuilderBlocks(); updateBuilderPreview(); }
+
+    function renderBuilderModules() {
+      document.getElementById("bModuleList").innerHTML = builderModules.map((m, i) => `
+        <div class="module-item ${m.id === builderActiveModId ? "active" : ""}">
+          <div style="display:flex;justify-content:space-between;"><strong>${i + 1}. ${escapeHtml(m.title)}</strong><span class="badge badge-blue">${m.blocks.length} bloques</span></div>
+          <div style="display:flex;gap:5px;margin-top:8px;">
+            <button class="btn btn-primary btn-sm" onclick="selectBuilderModule('${m.id}')">Seleccionar</button>
+            <button class="btn btn-soft btn-sm" onclick="moveBuilderModule(${i}, -1)">↑</button>
+            <button class="btn btn-soft btn-sm" onclick="moveBuilderModule(${i}, 1)">↓</button>
+            <button class="btn btn-danger btn-sm" onclick="removeBuilderModule('${m.id}')">Quitar</button>
+          </div></div>`).join("");
+    }
+
+    function builderAddBlock(type) {
+      const mod = builderModules.find(m => m.id === builderActiveModId);
+      if (!mod) { showToast("Seleccioná una sección primero."); return; }
+      const block = { id: "blk_" + Date.now() + "_" + Math.floor(Math.random() * 999), type, title: type.toUpperCase(), content: "", url: "", html: "", mode: "multiple", question: "", options: ["Opción A", "Opción B"], correct: 0, fillAnswer: "" };
+      mod.blocks.push(block); renderBuilderModules(); renderBuilderBlocks(); openBlockEditor(block.id); updateBuilderPreview();
+    }
+
+    function moveBuilderBlock(idx, dir) { const mod = builderModules.find(m => m.id === builderActiveModId); if (!mod) return; const t = idx + dir; if (t < 0 || t >= mod.blocks.length) return; [mod.blocks[idx], mod.blocks[t]] = [mod.blocks[t], mod.blocks[idx]]; renderBuilderBlocks(); updateBuilderPreview(); }
+    function deleteBuilderBlock(blockId) { const mod = builderModules.find(m => m.id === builderActiveModId); if (!mod) return; mod.blocks = mod.blocks.filter(b => b.id !== blockId); renderBuilderModules(); renderBuilderBlocks(); updateBuilderPreview(); }
+
+    function openBlockEditor(blockId) {
+      const mod = builderModules.find(m => m.id === builderActiveModId); if (!mod) return;
+      const b = mod.blocks.find(x => x.id === blockId); if (!b) return;
+      document.getElementById("bBlockEditorMount").innerHTML = `
+        <div style="border:2px solid var(--blue);border-radius:12px;padding:14px;background:#f8fafc;margin-top:10px;">
+          <h4 style="margin:0 0 10px;color:var(--navy);">Editando: ${escapeHtml(b.title)}</h4>
+          <div class="form-group"><label>Título</label><input id="edBlkTitle" value="${escapeHtml(b.title)}" /></div>
+          ${b.type === "quiz" ? `<div class="form-group"><label>Tipo</label><select id="edBlkMode" onchange="toggleQuizEditorFields()">
+            <option value="multiple" ${b.mode === "multiple" ? "selected" : ""}>Opción múltiple</option>
+            <option value="truefalse" ${b.mode === "truefalse" ? "selected" : ""}>Verdadero/Falso</option>
+            <option value="fill" ${b.mode === "fill" ? "selected" : ""}>Completar</option>
+            <option value="html" ${b.mode === "html" ? "selected" : ""}>HTML interactivo</option></select></div><div id="edQuizSubfields"></div>` : `
+            ${["text", "slide", "reinforcement", "link"].includes(b.type) ? `<div class="form-group"><label>Contenido</label><textarea id="edBlkContent">${escapeHtml(b.content)}</textarea></div>` : ""}
+            ${["image", "slide", "video", "pdf", "link", "app"].includes(b.type) ? `<div class="form-group"><label>URL</label><input id="edBlkUrl" value="${escapeHtml(b.url)}" /></div>` : ""}
+            ${b.type === "app" ? `<div class="form-group"><label>Código HTML del simulador</label><textarea id="edBlkHtml" style="font-family:monospace;min-height:120px;">${escapeHtml(b.html)}</textarea></div>` : ""}`}
+          <div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="saveBlockEditor('${b.id}')">💾 Aplicar</button><button class="btn btn-sm" onclick="document.getElementById('bBlockEditorMount').innerHTML=''">Cerrar</button></div></div>`;
+      if (b.type === "quiz") {
+        window.toggleQuizEditorFields = () => {
+          const mode = document.getElementById("edBlkMode").value, sub = document.getElementById("edQuizSubfields");
+          if (mode === "multiple") sub.innerHTML = `<div class="form-group"><label>Pregunta</label><textarea id="edQText">${escapeHtml(b.question)}</textarea></div><div class="form-group"><label>Opciones (una por línea)</label><textarea id="edQOpts">${escapeHtml((b.options || []).join("\n"))}</textarea></div><div class="form-group"><label>N.º correcta (1, 2...)</label><input type="number" id="edQCorr" value="${Number(b.correct || 0) + 1}" /></div>`;
+          else if (mode === "truefalse") sub.innerHTML = `<div class="form-group"><label>Afirmación</label><textarea id="edQText">${escapeHtml(b.question)}</textarea></div><div class="form-group"><label>Correcta</label><select id="edQCorr"><option value="0" ${b.correct == 0 ? "selected" : ""}>Verdadero</option><option value="1" ${b.correct == 1 ? "selected" : ""}>Falso</option></select></div>`;
+          else if (mode === "fill") sub.innerHTML = `<div class="form-group"><label>Consigna</label><textarea id="edQText">${escapeHtml(b.question)}</textarea></div><div class="form-group"><label>Respuesta exacta</label><input id="edQFill" value="${escapeHtml(b.fillAnswer || "")}" /></div>`;
+          else sub.innerHTML = `<div class="form-group"><label>HTML</label><textarea id="edBlkHtml" style="font-family:monospace;">${escapeHtml(b.html || "")}</textarea></div>`;
+        };
+        window.toggleQuizEditorFields();
+      }
+    }
+
+    function saveBlockEditor(blockId) {
+      const mod = builderModules.find(m => m.id === builderActiveModId); if (!mod) return;
+      const b = mod.blocks.find(x => x.id === blockId); if (!b) return;
+      b.title = document.getElementById("edBlkTitle").value.trim() || b.title;
+      if (document.getElementById("edBlkContent")) b.content = document.getElementById("edBlkContent").value;
+      if (document.getElementById("edBlkUrl")) b.url = document.getElementById("edBlkUrl").value.trim();
+      if (document.getElementById("edBlkHtml")) b.html = document.getElementById("edBlkHtml").value;
+      if (b.type === "quiz") {
+        b.mode = document.getElementById("edBlkMode").value;
+        if (document.getElementById("edQText")) b.question = document.getElementById("edQText").value;
+        if (b.mode === "multiple") { b.options = document.getElementById("edQOpts").value.split("\n").map(x => x.trim()).filter(Boolean); b.correct = Math.max(0, Number(document.getElementById("edQCorr").value || 1) - 1); }
+        else if (b.mode === "truefalse") { b.options = ["Verdadero", "Falso"]; b.correct = Number(document.getElementById("edQCorr").value || 0); }
+        else if (b.mode === "fill") b.fillAnswer = document.getElementById("edQFill").value.trim();
+      }
+      document.getElementById("bBlockEditorMount").innerHTML = "";
+      renderBuilderBlocks(); updateBuilderPreview();
+    }
+
+    function renderBuilderBlocks() {
+      const mod = builderModules.find(m => m.id === builderActiveModId);
+      const list = document.getElementById("bBlockList"), label = document.getElementById("bSelectedModLabel");
+      if (!mod) { label.textContent = "Seleccioná una sección arriba."; list.innerHTML = ""; return; }
+      label.textContent = `Editando bloques de: ${mod.title}`;
+      list.innerHTML = mod.blocks.map((b, idx) => `<div class="block-list-item"><div><strong>${idx + 1}. ${escapeHtml(b.title)}</strong> <span class="badge badge-gray">${b.type.toUpperCase()}</span></div>
+        <div style="display:flex;gap:4px;"><button class="btn btn-soft btn-sm" onclick="moveBuilderBlock(${idx}, -1)">↑</button><button class="btn btn-soft btn-sm" onclick="moveBuilderBlock(${idx}, 1)">↓</button><button class="btn btn-soft btn-sm" onclick="openBlockEditor('${b.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteBuilderBlock('${b.id}')">🗑️</button></div></div>`).join("");
+    }
+
+    function updateBuilderPreview() {
+      document.getElementById("prevMeta").textContent = `${document.getElementById("bSubject").value.toUpperCase()} · ${document.getElementById("bGrade").value.toUpperCase()}`;
+      document.getElementById("prevTitle").textContent = document.getElementById("bTitle").value || "Título de tu clase";
+      document.getElementById("prevDesc").textContent = document.getElementById("bDesc").value || "La descripción aparecerá aquí.";
+      const body = document.getElementById("prevBody"); body.innerHTML = "";
+      if (!builderModules.length) { body.innerHTML = `<p style="color:var(--muted);text-align:center;">Agregá secciones para previsualizar.</p>`; return; }
+      builderModules.forEach(m => {
+        const mEl = document.createElement("div"); mEl.className = "module-divider"; mEl.innerHTML = `<h2>${escapeHtml(m.title)}</h2><p>${escapeHtml(m.description || "")}</p>`;
+        body.appendChild(mEl); m.blocks.forEach(b => body.appendChild(renderBlockElement(b, { isPreview: true })));
+      });
+    }
+
+    async function publishWiczCourse() {
+      const title = document.getElementById("bTitle").value.trim();
+      if (!title || !builderModules.length) { showToast("Completá el título y al menos una sección."); return; }
+      const btn = document.getElementById("btnPublishWicz"), status = document.getElementById("builderStatusMsg");
+      btn.disabled = true; status.textContent = "⏳ Guardando...";
+      try {
+        const coverUrl = document.getElementById("bCoverUrl").value.trim();
+        const courseId = builderEditingCourseId || ("wicz_" + Date.now());
+        builderEditingCourseId = courseId;
+        document.getElementById("bCourseIdDisplay").value = courseId;
+        const selectedClassroomId = document.getElementById("bClassroomSelect").value;
+        const selectedClassroom = teacherClassrooms.find(a => a.id === selectedClassroomId);
+        const courseObj = {
+          id: courseId, institutionId: currentUserProfile?.institutionId || "ESC-PILOTO-01",
+          classroomId: selectedClassroomId || "", classroomName: selectedClassroom ? selectedClassroom.name : "",
+          subject: document.getElementById("bSubject").value, grade: document.getElementById("bGrade").value,
+          status: document.getElementById("bStatus").value, title, description: document.getElementById("bDesc").value.trim(),
+          cover: coverUrl, emoji: "📘", modules: builderModules, authorUid: currentUserProfile?.uid || "demo"
+        };
+        if (!currentUserProfile?.isDemo) await WiczDB.cursos.doc(courseId).set({ ...courseObj, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        const idx = coursesList.findIndex(c => c.id === courseId);
+        if (idx > -1) coursesList[idx] = courseObj; else coursesList.unshift(courseObj);
+        status.textContent = "🚀 ¡Clase guardada!"; showToast("✅ Clase guardada con éxito");
+        renderTeacherCoursesList();
+      } catch (err) { status.textContent = "❌ Error: " + err.message; }
+      finally { btn.disabled = false; }
+    }
+
+    function exportBuilderJson() {
+      const data = { subject: document.getElementById("bSubject").value, grade: document.getElementById("bGrade").value, status: document.getElementById("bStatus").value, title: document.getElementById("bTitle").value, description: document.getElementById("bDesc").value, modules: builderModules };
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = `WICZ_${(data.title || "clase").replace(/\s+/g, "_")}.json`; a.click();
+    }
+
+    document.getElementById("importJsonInput").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result); resetBuilderNewCourse();
+          if (data.subject) document.getElementById("bSubject").value = data.subject;
+          if (data.grade) document.getElementById("bGrade").value = data.grade;
+          if (data.status) document.getElementById("bStatus").value = data.status;
+          document.getElementById("bTitle").value = data.title || ""; document.getElementById("bDesc").value = data.description || "";
+          builderModules = Array.isArray(data.modules) ? data.modules : []; builderActiveModId = builderModules[0]?.id || null;
+          renderBuilderModules(); renderBuilderBlocks(); updateBuilderPreview();
+          showToast("📥 Clase JSON importada");
+        } catch (err) { showToast("Archivo JSON no válido."); }
+      };
+      r.readAsText(file);
+    });
+
+    async function loadWiczCourses() {
+      let loaded = [];
+      if (currentUserProfile && !currentUserProfile.isDemo) {
+        try {
+          const snap = await WiczDB.cursos.where("institutionId", "==", currentUserProfile.institutionId).get();
+          snap.forEach(doc => loaded.push({ id: doc.id, ...doc.data() }));
+        } catch (e) {}
+      }
+      DEFAULT_PILOT_COURSES.forEach(p => { if (!loaded.some(x => x.id === p.id)) loaded.push(p); });
+      coursesList = loaded;
+    }
+
+    async function seedPilotCourseToFirebase() {
+      if (currentUserProfile?.isDemo) { showToast("Iniciá sesión real como docente."); return; }
+      for (const c of DEFAULT_PILOT_COURSES) {
+        const copyId = `${c.id}_${currentUserProfile.institutionId}`;
+        await WiczDB.cursos.doc(copyId).set({ ...c, id: copyId, institutionId: currentUserProfile.institutionId, authorUid: currentUserProfile.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      }
+      await loadWiczCourses(); renderTeacherCoursesList(); showToast("☁️ Clase piloto subida");
+    }
+
+    async function deleteWiczCourse(courseId) {
+      if (courseId === "pilot-mat-angulos") { showToast("La clase muestra base no se puede eliminar."); return; }
+      if (!currentUserProfile?.isDemo) await WiczDB.cursos.doc(courseId).delete();
+      coursesList = coursesList.filter(c => c.id !== courseId); renderTeacherCoursesList(); showToast("🗑️ Clase eliminada");
+    }
+
+    function renderTeacherCoursesList() {
+      const container = document.getElementById("teacherCoursesList"); if (!container) return;
+      container.innerHTML = coursesList.map(c => `<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div><span class="badge badge-blue">${escapeHtml(c.subject || "Materia")}</span> <span class="badge ${c.status === "draft" ? "badge-amber" : "badge-green"}">${c.status === "draft" ? "Borrador" : "Publicada"}</span><h4 style="margin:6px 0 3px;color:var(--navy);">${escapeHtml(c.title)}</h4></div>
+        <div style="display:flex;gap:6px;"><button class="btn btn-soft btn-sm" onclick="editCourseInBuilder('${c.id}')">✏️ Editar</button><button class="btn btn-danger btn-sm" onclick="deleteWiczCourse('${c.id}')">🗑️</button></div></div>`).join("");
+    }
+
+    function editCourseInBuilder(courseId) {
+      const c = coursesList.find(x => x.id === courseId); if (!c) return;
+      builderEditingCourseId = c.id === "pilot-mat-angulos" ? null : c.id;
+      document.getElementById("bCourseIdDisplay").value = builderEditingCourseId || "Copia editable";
+      document.getElementById("bClassroomSelect").value = c.classroomId || "";
+      document.getElementById("bSubject").value = c.subject || "Matemática";
+      document.getElementById("bGrade").value = c.grade || "1.º Año A";
+      document.getElementById("bStatus").value = c.status || "published";
+      document.getElementById("bTitle").value = c.title || "";
+      document.getElementById("bDesc").value = c.description || "";
+      document.getElementById("bCoverUrl").value = c.cover || "";
+      builderModules = JSON.parse(JSON.stringify(c.modules || []));
+      builderActiveModId = builderModules[0]?.id || null;
+      renderBuilderModules(); renderBuilderBlocks(); updateBuilderPreview();
+      switchTeacherTab("builder", document.getElementById("tabBtnBuilder"));
+    }
+
+    async function loadRealTrackingData() {
+      const tbody = document.getElementById("studentProgressTable"), feed = document.getElementById("alertsFeed");
+      const filterAulaId = document.getElementById("trackingClassroomFilter")?.value || "ALL";
+      if (currentUserProfile?.isDemo) {
+        document.getElementById("kpiStudentsCount").textContent = "1";
+        feed.innerHTML = `<p style="color:var(--muted);">Sin alertas reales en Modo Demo.</p>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Iniciá sesión real para ver seguimiento.</td></tr>`;
+        return;
+      }
+      await loadTeacherClassroomsAndStudents();
+      const progSnap = await WiczDB.progreso.where("institutionId", "==", currentUserProfile.institutionId).get();
+      const allProg = []; progSnap.forEach(d => allProg.push(d.data()));
+      const studentsToShow = filterAulaId === "ALL" ? linkedStudents : linkedStudents.filter(st => (st.enrolledClassrooms || []).includes(filterAulaId));
+      let totalAttempts = 0, totalReinforce = 0; const alerts = [];
+      tbody.innerHTML = studentsToShow.map(st => {
+        const myProg = allProg.filter(p => p.uid === st.uid);
+        const errorsSum = myProg.reduce((a, p) => a + (p.errors || 0), 0);
+        const attemptsSum = myProg.reduce((a, p) => a + (p.attempts || 0), 0);
+        const reinforceSum = myProg.reduce((a, p) => a + (p.reinforced || 0), 0);
+        totalAttempts += attemptsSum; totalReinforce += reinforceSum;
+        if (errorsSum >= 2) alerts.push({ student: st.name, detail: `${errorsSum} errores (${reinforceSum} ayudas usadas).` });
+        return `<tr><td><strong>${escapeHtml(st.name)}</strong></td><td>${escapeHtml((st.enrolledClassrooms || []).length + " aula(s)")}</td><td>${escapeHtml(st.lastLoginText || "—")}</td><td>${attemptsSum} int / ${errorsSum} err</td><td>${errorsSum >= 2 ? `<span class="badge badge-amber">Revisar</span>` : `<span class="badge badge-green">Bien</span>`}</td></tr>`;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Aún sin alumnos vinculados.</td></tr>`;
+      document.getElementById("kpiStudentsCount").textContent = studentsToShow.length;
+      document.getElementById("kpiAlertsCount").textContent = alerts.length;
+      document.getElementById("kpiAttemptsCount").textContent = totalAttempts;
+      document.getElementById("kpiReinforceCount").textContent = totalReinforce;
+      feed.innerHTML = alerts.length ? alerts.map(a => `<div class="alert-card"><strong>🟡 ${escapeHtml(a.student)}:</strong> ${escapeHtml(a.detail)}</div>`).join("") : `<p style="color:var(--muted);">Sin alertas activas.</p>`;
+    }
+
+    function switchTeacherTab(tabId, btn) {
+      document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".teacher-subview").forEach(v => v.classList.remove("active"));
+      document.getElementById("teacher-" + tabId).classList.add("active");
+      if (tabId === "classrooms") loadTeacherClassroomsAndStudents();
+      if (tabId === "tracking") loadRealTrackingData();
+      if (tabId === "attendance") onAttendanceClassroomFilterChange();
+      if (tabId === "manage") renderTeacherCoursesList();
+    }
+
+    /* =====================================================================
+       7. ASISTENCIA Y CITACIONES (AISLADAS POR DOCENTE Y POR AULA)
+    ===================================================================== */
+    let attendanceRecords = [], citationRecords = [];
+
+    async function onAttendanceClassroomFilterChange() {
+      await loadTeacherClassroomsAndStudents();
+      populateAttendanceStudentsDropdown();
+      await loadAttendanceFromFirebase();
+      await loadCitationsFromFirebase();
+    }
+
+    function populateAttendanceStudentsDropdown() {
+      const sel = document.getElementById("attStudentSelect");
+      if (!sel) return;
+      const filterAulaId = document.getElementById("attClassroomFilter")?.value || "ALL";
+      const pool = filterAulaId === "ALL"
+        ? linkedStudents
+        : linkedStudents.filter(st => (st.enrolledClassrooms || []).includes(filterAulaId));
+
+      sel.innerHTML = `<option value="">-- Elegir alumno de mis aulas (${pool.length}) --</option>`;
+      pool.forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st.name;
+        opt.textContent = st.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function loadAttendanceFromFirebase() {
+      if (currentUserProfile?.isDemo) { renderAttendanceTable(); return; }
+      const filterAulaId = document.getElementById("attClassroomFilter")?.value || "ALL";
+      const snap = await WiczDB.asistencia.where("teacherUid", "==", currentUserProfile.uid).get();
+      attendanceRecords = [];
+      snap.forEach(doc => {
+        const d = { id: doc.id, ...doc.data() };
+        if (filterAulaId === "ALL" || d.classroomId === filterAulaId) attendanceRecords.push(d);
+      });
+      attendanceRecords.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      renderAttendanceTable();
+    }
+
+    async function saveAttendanceRecord() {
+      const student = document.getElementById("attStudent").value.trim();
+      if (!student) { showToast("Seleccioná o escribí un alumno."); return; }
+      const filterAulaId = document.getElementById("attClassroomFilter")?.value || "ALL";
+      const classroomId = filterAulaId === "ALL" ? (teacherClassrooms[0]?.id || "") : filterAulaId;
+      const id = "att_" + Date.now();
+      const rec = {
+        id,
+        institutionId: currentUserProfile?.institutionId || "ESC-PILOTO-01",
+        teacherUid: currentUserProfile?.uid || "demo",
+        classroomId,
+        date: document.getElementById("attDate").value || getLocalDateIso(),
+        student,
+        status: document.getElementById("attStatus").value,
+        obs: document.getElementById("attObs").value.trim()
+      };
+      if (!currentUserProfile?.isDemo) await WiczDB.asistencia.doc(id).set({ ...rec, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      attendanceRecords.unshift(rec);
+      document.getElementById("attObs").value = "";
+      renderAttendanceTable();
+      showToast("💾 Asistencia guardada en tu aula");
+    }
+
+    async function deleteAttendanceRecord(id) {
+      if (!currentUserProfile?.isDemo) await WiczDB.asistencia.doc(id).delete();
+      attendanceRecords = attendanceRecords.filter(x => x.id !== id);
+      renderAttendanceTable();
+    }
+
+    function renderAttendanceTable() {
+      let present = 0, particular = 0, inst = 0;
+      document.getElementById("attendanceTableBody").innerHTML = attendanceRecords.length ? attendanceRecords.map(r => {
+        const isInst = ["Paro docente", "Licencia docente", "Feriado / Jornada"].includes(r.status);
+        if (r.status === "Presente") present++; else if (isInst) inst++; else particular++;
+        return `<tr><td><strong>${(r.date || "").split("-").reverse().join("/")}</strong></td><td>${escapeHtml(r.student)}</td><td><span class="badge ${r.status === "Presente" ? "badge-green" : "badge-gray"}">${escapeHtml(r.status)}</span></td><td>${isInst ? "No computa" : "Efectivo"}</td><td>${escapeHtml(r.obs || "—")}</td><td><button class="btn btn-danger btn-sm" onclick="deleteAttendanceRecord('${r.id}')">Borrar</button></td></tr>`;
+      }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sin registros en este aula.</td></tr>`;
+      const effective = present + particular;
+      document.getElementById("attEffective").textContent = effective;
+      document.getElementById("attPresent").textContent = present;
+      document.getElementById("attInst").textContent = inst;
+      document.getElementById("attPct").textContent = (effective ? Math.round((present / effective) * 100) : 100) + "%";
+    }
+
+    function exportAttendanceCsv() {
+      let csv = "Fecha;Alumno;Estado;Observaciones\n";
+      attendanceRecords.forEach(r => { csv += `"${r.date}";"${r.student}";"${r.status}";"${(r.obs || "").replace(/"/g, '""')}"\n`; });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" })); a.download = "WICZ_EDU_Asistencia.csv"; a.click();
+    }
+
+    async function loadCitationsFromFirebase() {
+      if (currentUserProfile?.isDemo) { renderCitationsTable(); return; }
+      const filterAulaId = document.getElementById("attClassroomFilter")?.value || "ALL";
+      const snap = await WiczDB.citaciones.where("teacherUid", "==", currentUserProfile.uid).get();
+      citationRecords = [];
+      snap.forEach(doc => {
+        const d = { id: doc.id, ...doc.data() };
+        if (filterAulaId === "ALL" || d.classroomId === filterAulaId) citationRecords.push(d);
+      });
+      citationRecords.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      renderCitationsTable();
+    }
+
+    async function saveCitationRecord() {
+      const student = document.getElementById("citStudent").value.trim(), notes = document.getElementById("citNotes").value.trim();
+      if (!student || !notes) { showToast("Completá familia y detalle."); return; }
+      const filterAulaId = document.getElementById("attClassroomFilter")?.value || "ALL";
+      const classroomId = filterAulaId === "ALL" ? (teacherClassrooms[0]?.id || "") : filterAulaId;
+      const id = "cit_" + Date.now();
+      const rec = {
+        id,
+        institutionId: currentUserProfile?.institutionId || "ESC-PILOTO-01",
+        teacherUid: currentUserProfile?.uid || "demo",
+        classroomId,
+        date: document.getElementById("citDate").value || getLocalDateIso(),
+        student,
+        medium: document.getElementById("citMedium").value,
+        notes
+      };
+      if (!currentUserProfile?.isDemo) await WiczDB.citaciones.doc(id).set({ ...rec, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      citationRecords.unshift(rec);
+      document.getElementById("citNotes").value = "";
+      renderCitationsTable();
+      showToast("📌 Constancia guardada en tu aula");
+    }
+
+    async function deleteCitationRecord(id) {
+      if (!currentUserProfile?.isDemo) await WiczDB.citaciones.doc(id).delete();
+      citationRecords = citationRecords.filter(x => x.id !== id);
+      renderCitationsTable();
+    }
+
+    function renderCitationsTable() {
+      document.getElementById("citationsTableBody").innerHTML = citationRecords.length ? citationRecords.map(c => `<tr><td><strong>${(c.date || "").split("-").reverse().join("/")}</strong></td><td>${escapeHtml(c.student)}</td><td><span class="badge badge-blue">${escapeHtml(c.medium)}</span></td><td>${escapeHtml(c.notes)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteCitationRecord('${c.id}')">Borrar</button></td></tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sin citaciones en este aula.</td></tr>`;
+    }
+
+    function escapeHtml(val) { return String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c])); }
+    function safeUrl(val) { try { const u = new URL(val); return ["http:", "https:"].includes(u.protocol) ? u.href : ""; } catch (e) { return ""; } }
+    function youtubeEmbed(val) { try { const u = new URL(val); if (u.hostname.includes("youtu.be")) return "https://www.youtube-nocookie.com/embed/" + u.pathname.slice(1); if (u.hostname.includes("youtube.com")) { const v = u.searchParams.get("v"); if (v) return "https://www.youtube-nocookie.com/embed/" + v; if (u.pathname.includes("/embed/")) return u.href; } } catch (e) {} return val; }
+
+    document.getElementById("attDate").value = getLocalDateIso();
+    document.getElementById("citDate").value = getLocalDateIso();
+
+    // Ocultar splash inicial de WICZ Studio y mostrar el acceso/menú
+    setTimeout(() => {
+      const splash = document.getElementById("wiczSplashScreen");
+      if (splash) {
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 500);
+      }
+    }, 3200);
+
+    // Registrar Service Worker para PWA / Play Store (PWABuilder)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
